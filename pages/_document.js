@@ -31,9 +31,16 @@ export default function Document({ pathname, quizLanding }) {
   const firstFrame = pathname === '/country-guesser' ? `${basePath}/country-guesser/intro-p15-1908.webp` : null;
 
   return (
-    <Html lang={PATH_LANGS[pathname] || "en"} translate="no" className={`notranslate${firstFrame ? ' cg-first-frame' : quizLanding ? ' wg-quiz-first-frame' : ''}`} style={{ backgroundColor: '#000000' }}>
+    <Html lang={PATH_LANGS[pathname] || "en"} translate="no" className={`notranslate${firstFrame ? ' cg-first-frame' : quizLanding ? ' wg-quiz-first-frame' : ''}`} style={{ backgroundColor: '#020817' }}>
       <Head>
+        <meta name="theme-color" content="#020817" />
         <meta name="google" content="notranslate" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+          rel="stylesheet"
+        />
         {/* On pages that open on the site photo, it is preloaded at high
             priority and declared as a plain CSS var below — BAKED, not
             computed. Baked matters twice: no script sits in front of first
@@ -111,7 +118,7 @@ export default function Document({ pathname, quizLanding }) {
               --site-bg-fade-duration: ${SITE_BG_FADE_MS}ms;
             }
             html, body {
-              background-color: #000000 !important;
+              background-color: #040B16 !important;
               margin: 0;
               padding: 0;
             }
@@ -148,7 +155,7 @@ export default function Document({ pathname, quizLanding }) {
               left: 0;
               width: 100%;
               height: 100%;
-              background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+              background: linear-gradient(90deg, rgba(3, 10, 22, 0.56) 0%, rgba(4, 16, 36, 0.22) 45%, rgba(2, 10, 22, 0.08) 100%),
                           var(--site-bg) center/cover no-repeat,
                           var(--site-bg-lqip) center/cover no-repeat;
               z-index: 0;
@@ -174,14 +181,14 @@ export default function Document({ pathname, quizLanding }) {
               left: 0;
               width: 100%;
               height: 100%;
-              background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+              background: linear-gradient(90deg, rgba(3, 10, 22, 0.56) 0%, rgba(4, 16, 36, 0.22) 45%, rgba(2, 10, 22, 0.08) 100%),
                           var(--site-bg) center/cover no-repeat,
                           var(--site-bg-lqip) center/cover no-repeat;
               z-index: 0;
               pointer-events: none;
             }
             html.site-bg-swap body::before {
-              background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+              background: linear-gradient(90deg, rgba(3, 10, 22, 0.56) 0%, rgba(4, 16, 36, 0.22) 45%, rgba(2, 10, 22, 0.08) 100%),
                           var(--site-bg-next) center/cover no-repeat;
               /* An ANIMATION, not a transition: it has to run on the frame the
                  class lands, from a state this element does not otherwise have.
@@ -216,7 +223,7 @@ export default function Document({ pathname, quizLanding }) {
           `)
         }} />
       </Head>
-      <body className="mainBody notranslate" translate="no" style={{ backgroundColor: '#000000' }}>
+      <body className="mainBody notranslate" translate="no" style={{ backgroundColor: '#040B16' }}>
         {process.env.NEXT_PUBLIC_COOLMATH === "true" && (
           <>
             {/* Hidden by default so no-JS clients (crawlers, blocked scripts) never

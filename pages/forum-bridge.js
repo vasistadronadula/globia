@@ -60,7 +60,7 @@ export default function ForumBridge() {
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       minHeight: '100vh', padding: '32px 20px',
-      fontFamily: "'Lexend', sans-serif", color: '#f2f5f3',
+      fontFamily: '"Exo 2", "Chakra Petch", sans-serif', color: '#f2f5f3',
       backgroundColor: '#0a120c',
       backgroundImage: 'linear-gradient(rgba(10,18,12,0.86), rgba(10,18,12,0.93)), var(--site-bg)',
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed',
@@ -70,7 +70,7 @@ export default function ForumBridge() {
       `}</style>
       <div style={card}>
         <div style={{ fontSize: '21px', fontWeight: 700, marginBottom: '26px' }}>
-          WorldGuessr <span style={{ color: '#4CAF50', fontWeight: 600 }}>Forum</span>
+          Globia <span style={{ color: '#4CAF50', fontWeight: 600 }}>Forum</span>
         </div>
 
         {!failed ? (

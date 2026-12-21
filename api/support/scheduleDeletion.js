@@ -1,4 +1,4 @@
-import cachegoose from 'recachegoose';
+import { cachegoose } from '../../serverUtils/neonAdapter.js';
 import User from '../../models/User.js';
 import { syncedClearCache } from '../../serverUtils/cacheBus.js';
 import { requireSupportKey, logSupportAction } from '../../serverUtils/support/auth.js';

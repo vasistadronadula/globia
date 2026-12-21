@@ -95,7 +95,7 @@ export default function ModPage() {
             fontWeight: '600',
             marginBottom: '10px',
             color: '#4CAF50'
-          }}>WorldGuessr</div>
+          }}>Globia</div>
           <div style={{
             fontSize: '1rem',
             opacity: '0.8'
@@ -118,8 +118,8 @@ export default function ModPage() {
   return (
     <>
       <Head>
-        <title>Mod Dashboard - WorldGuessr</title>
-        <meta name="description" content="Moderator dashboard for WorldGuessr" />
+        <title>Mod Dashboard - Globia</title>
+        <meta name="description" content="Moderator dashboard for Globia" />
         <meta name="robots" content="noindex, nofollow" />
         <style>
         {`

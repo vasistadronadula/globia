@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Navbar from '@/components/ui/navbar';
 import PublicProfile from '@/components/publicProfile';
+import GlobeLoader from '@/components/ui/GlobeLoader';
 import config from '@/clientConfig';
 import { STARTING_ELO } from '@/components/utils/ratingFlags';
 import { backgroundUrlForSku, accentForSku, accentStyleVars } from '@/lib/siteBackground';
@@ -278,8 +279,8 @@ export default function UserProfilePage() {
   return (
     <>
       <Head>
-        <title>{username ? `${username}'s Profile - WorldGuessr` : 'User Profile - WorldGuessr'}</title>
-        <meta name="description" content={username ? `View ${username}'s WorldGuessr profile stats, ELO rating, and achievements.` : 'View user profile on WorldGuessr'} />
+        <title>{username ? `${username}'s Profile - Globia` : 'User Profile - Globia'}</title>
+        <meta name="description" content={username ? `View ${username}'s Globia profile stats, ELO rating, and achievements.` : 'View user profile on Globia'} />
       </Head>
 
       <Navbar />
@@ -290,10 +291,7 @@ export default function UserProfilePage() {
       >
         {loading && (
           <div className="loading-container">
-            <div className="loading-card">
-              <div className="loading-spinner"></div>
-              <p>Loading profile...</p>
-            </div>
+            <GlobeLoader />
           </div>
         )}
 
@@ -346,62 +344,35 @@ export default function UserProfilePage() {
            \`position: fixed\` ::before layer: identical visual, rasterised once.
            Same fix as Leaderboard.module.css and accountModal.css. */
         .user-profile-page {
-          /* Exactly the window's height, so this element is the scroll area:
-             the site sets overflow: hidden on body, so the page itself never
-             scrolls and anything taller than this would be cut off. */
           height: 100vh;
           height: 100dvh;
           width: 100%;
           max-width: 100vw;
-          background-color: #000000;
+          background-color: #020817;
           color: #ffffff;
           display: flex;
           flex-direction: column;
           position: relative;
-          /* z-index: 0 (not auto) so this element is a stacking context.
-             Without it the z-index:-1 ::before below escapes to the root
-             stacking context and paints *under* this element's black
-             background — a solid black page. It also keeps the shell painting
-             above the global body::before street layer, which is where the old
-             element-background sat. */
           z-index: 0;
           overflow-x: hidden;
           overflow-y: auto !important;
-          padding: clamp(8px, 1.4vh, 20px) 2vw;
+          padding: clamp(16px, 2.6vh, 32px) clamp(14px, 3vw, 40px);
           box-sizing: border-box;
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          font-family: "Exo 2", "Chakra Petch", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .user-profile-page::before {
           content: '';
           position: fixed;
           inset: 0;
-          /* --profile-bg is the PROFILE OWNER's equipped background, set inline
-             on .user-profile-page above; --site-bg is the visitor's own and is
-             only the fallback while the profile loads (or when its owner has
-             nothing equipped). This layer is position:fixed inset:0, so it also
-             sits behind the transparent navbar — the whole viewport reads as
-             one background rather than splitting at the bar.
-
-             THE MID STOP FOLLOWS THE SUBJECT TOO. It was rgba(20, 26, 57) — a
-             navy that appears nowhere else on the site, picked as a neutral back
-             when this wash had no way of knowing whose page it was on. It does
-             now: --washChannels resolves against the seven --acc* properties set
-             inline above, so the wash IS the equipped background's own colour.
-             With nothing equipped it falls back to the site wash like every
-             other modal, which is a change from the navy and a deliberate one —
-             one page wearing a colour the rest of the site never uses was the
-             oddity, not the fix. */
-          background: linear-gradient(
-            135deg,
-            rgba(0, 0, 0, 0.9) 0%,
-            rgba(var(--washChannels), 0.8) 50%,
-            rgba(0, 0, 0, 0.9) 100%
-          ),
-          var(--profile-bg, var(--site-bg));
+          background:
+            radial-gradient(circle at 22% 18%, rgba(37, 99, 235, 0.2), transparent 48%),
+            radial-gradient(circle at 82% 76%, rgba(147, 197, 253, 0.14), transparent 50%),
+            linear-gradient(160deg, rgba(2, 8, 23, 0.78) 0%, rgba(7, 21, 47, 0.64) 50%, rgba(2, 8, 23, 0.84) 100%),
+            var(--profile-bg, var(--site-bg));
           background-size: cover;
           background-position: center;
-          filter: blur(3px);
+          filter: blur(10px);
           pointer-events: none;
           z-index: -1;
         }
@@ -415,42 +386,6 @@ export default function UserProfilePage() {
           padding: 20px;
         }
 
-        .loading-card {
-          background: rgba(255, 255, 255, 0.05);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 20px;
-          padding: 60px 40px;
-          text-align: center;
-          color: white;
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-          max-width: 400px;
-        }
-
-        .loading-spinner {
-          border: 4px solid rgba(255, 255, 255, 0.2);
-          border-radius: 50%;
-          border-top: 4px solid rgba(255, 255, 255, 0.9);
-          width: 60px;
-          height: 60px;
-          animation: spin 1s linear infinite;
-          margin: 0 auto 20px auto;
-        }
-
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-
-        .loading-card p {
-          font-size: 18px;
-          font-weight: 500;
-          margin: 0;
-          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
-        }
-
         .error-container {
           display: flex;
           align-items: center;
@@ -460,83 +395,77 @@ export default function UserProfilePage() {
         }
 
         .error-card {
-          background: rgba(255, 255, 255, 0.05);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 20px;
+          background: linear-gradient(148deg, rgba(16, 42, 92, 0.78) 0%, rgba(7, 21, 47, 0.92) 100%);
+          backdrop-filter: blur(30px) saturate(190%);
+          -webkit-backdrop-filter: blur(30px) saturate(190%);
+          border: 1px solid rgba(255, 255, 255, 0.24);
+          border-top-color: rgba(255, 255, 255, 0.56);
+          border-radius: 26px;
           padding: 40px;
-          max-width: 500px;
+          max-width: 480px;
           text-align: center;
-          color: white;
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          color: #ffffff;
+          box-shadow: 0 30px 90px rgba(2, 8, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.42);
           width: 100%;
         }
 
         .error-card h2 {
-          margin: 0 0 15px 0;
-          font-size: clamp(24px, 5vw, 32px);
-          color: #ffc107;
-          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          margin: 0 0 12px 0;
+          font-size: clamp(22px, 4.5vw, 28px);
+          color: #FFFFFF;
+          font-family: "Chakra Petch", "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .error-card p {
-          margin: 0 0 25px 0;
-          font-size: 16px;
-          color: rgba(255, 255, 255, 0.9);
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          margin: 0 0 26px 0;
+          font-size: 15px;
+          color: rgba(219, 234, 254, 0.86);
+          font-family: "Exo 2", "Chakra Petch", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .error-actions {
           display: flex;
-          gap: 15px;
+          gap: 12px;
           justify-content: center;
           flex-wrap: wrap;
         }
 
         .error-card button {
-          padding: 12px 24px;
-          border: 2px solid rgba(255, 255, 255, 0.2);
-          border-radius: 25px;
-          background: rgba(255, 255, 255, 0.1);
-          color: white;
+          padding: 11px 24px;
+          border: 1px solid rgba(255, 255, 255, 0.34);
+          border-radius: 999px;
+          background: rgba(11, 34, 73, 0.8);
+          color: #ffffff;
           font-size: 14px;
-          font-weight: 500;
+          font-weight: 600;
           cursor: pointer;
-          transition: all 0.3s ease;
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          transition: all 0.18s ease;
+          font-family: "Chakra Petch", "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .error-card button.retry-button {
-          background: rgba(0, 123, 255, 0.2);
-          border-color: rgba(0, 123, 255, 0.3);
-          color: #4dabf7;
+          background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+          border-color: #ffffff;
+          color: #041029;
+          box-shadow: 0 12px 28px rgba(2, 8, 23, 0.44), inset 0 1px 0 #ffffff;
         }
 
         .error-card button.retry-button:hover {
-          background: rgba(0, 123, 255, 0.3);
-          color: white;
+          filter: brightness(1.04);
           transform: translateY(-2px);
-          box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
-          border-color: rgba(0, 123, 255, 0.4);
+          box-shadow: 0 16px 36px rgba(59, 130, 246, 0.4), inset 0 1px 0 #ffffff;
         }
 
         .error-card button.home-button {
-          background: rgba(76, 175, 80, 0.2);
-          border-color: rgba(76, 175, 80, 0.3);
-          color: #4CAF50;
+          background: rgba(11, 34, 73, 0.72);
+          border-color: rgba(255, 255, 255, 0.32);
+          color: #ffffff;
         }
 
         .error-card button.home-button:hover {
-          background: rgba(76, 175, 80, 0.3);
-          color: white;
+          background: rgba(29, 78, 216, 0.65);
+          border-color: #FFFFFF;
           transform: translateY(-2px);
-          box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-          border-color: rgba(76, 175, 80, 0.4);
         }
 
         .error-card button:active {

@@ -43,8 +43,8 @@ export default function MapsPage({ }) {
         // this same view gets it from .map-modal-content instead.
         <div className="maps-page" style={styles.page}>
             <Head>
-                <title>{`${text("communityMaps")} - WorldGuessr`}</title>
-                <meta name="description" content="Browse community-made maps for WorldGuessr, a free GeoGuessr alternative. Play countries, cities and themed challenges, or create your own map." />
+                <title>{`${text("communityMaps")} - Globia`}</title>
+                <meta name="description" content="Browse community-made maps for Globia, a free GeoGuessr alternative. Play countries, cities and themed challenges, or create your own map." />
                 {isMainSite && <link rel="canonical" href="https://www.worldguessr.com/maps" />}
                 <link rel="icon" type="image/x-icon" href={asset("/icon.ico")} />
                 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />

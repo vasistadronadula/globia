@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Lifetime ranked 2v2 record of two accounts playing on the same team. One row
 // per unordered pair: `a` is the smaller account id, so the same two players

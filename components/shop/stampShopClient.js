@@ -286,7 +286,7 @@ export const DEFAULT_ITEMS = Object.freeze({
   // NOT TRANSLATED, on purpose: it is the tenth entry in a shelf of proper
   // nouns, and the nine beside it (Paris, Tokyo, Rio de Janeiro) are plain
   // strings straight out of shared/shop/catalog.js.
-  background: Object.freeze({ sku: null, type: 'background', isDefault: true, name: 'London', cc: 'gb' }),
+  background: Object.freeze({ sku: null, type: 'background', isDefault: true, name: 'Earth from Space', cc: null }),
 });
 
 /*

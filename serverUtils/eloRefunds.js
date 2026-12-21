@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from './neonAdapter.js';
 import User from '../models/User.js';
 import Game from '../models/Game.js';
 import { teamForAccount } from './profileHistory.js';

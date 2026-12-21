@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const roundSchema = new mongoose.Schema({
   score: { type: Number, required: true },

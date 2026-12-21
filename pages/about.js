@@ -21,13 +21,13 @@ const isMainSite = process.env.NEXT_PUBLIC_POKI !== "true" &&
   process.env.NEXT_PUBLIC_SCHOOLGUESSR !== "true" &&
   process.env.NEXT_PUBLIC_6X !== "true";
 
-const TITLE = "About WorldGuessr";
-const DESCRIPTION = "What WorldGuessr is, how to play, every game mode, how it compares with GeoGuessr, the apps, the source code, and answers to common questions.";
+const TITLE = "About Globia";
+const DESCRIPTION = "What Globia is, how to play, every game mode, how it compares with GeoGuessr, the apps, the source code, and answers to common questions.";
 
 const FAQ = (mapCountText) => [
-  ["Who makes WorldGuessr?", "An independent developer (codergautam), with help from open-source contributors and a community of moderators and map makers. It launched in 2024 and is updated often."],
+  ["Who makes Globia?", "An independent developer (codergautam), with help from open-source contributors and a community of moderators and map makers. It launched in 2024 and is updated often."],
   ["How many community maps are there?", `${mapCountText} and counting. That is the largest map library of any free GeoGuessr alternative. Players add new maps every day, and each one gets its own page once it is approved.`],
-  ["Is WorldGuessr open source?", "The source code is public on GitHub under the PolyForm Noncommercial license. You can read it, run it and modify it for noncommercial use. That is source-available rather than open source in the strict sense, so we say source-available."],
+  ["Is Globia open source?", "The source code is public on GitHub under the PolyForm Noncommercial license. You can read it, run it and modify it for noncommercial use. That is source-available rather than open source in the strict sense, so we say source-available."],
   ["Does it use real Street View?", "Yes. Every round is real Google Street View imagery. The locations are curated per country so rounds land on real roads and not in the middle of the ocean."],
   ["How does ranked play work?", "Ranked duels use an ELO-style rating. You gain rating when you beat a stronger opponent and lose less when you fall to one. Ratings map to leagues, and the leaderboard ranks everyone by rating."],
   ["Can I play on my phone?", "Yes. The site works in any mobile browser, and there are native apps for Android and iOS with the same account and progress."],
@@ -47,13 +47,13 @@ export default function AboutPage() {
       description: DESCRIPTION,
       url: `${SITE_URL}/about`,
       inLanguage: "en",
-      isPartOf: { "@type": "WebSite", name: "WorldGuessr", url: SITE_URL },
-      about: { "@type": "VideoGame", name: "WorldGuessr", url: SITE_URL },
+      isPartOf: { "@type": "WebSite", name: "Globia", url: SITE_URL },
+      about: { "@type": "VideoGame", name: "Globia", url: SITE_URL },
     },
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: "WorldGuessr",
+      name: "Globia",
       url: SITE_URL,
       logo: `${SITE_URL}/worldguessr_square_1200.png`,
       sameAs: [GITHUB_URL, PLAY_STORE_URL, APP_STORE_URL, DISCORD_URL, YOUTUBE_URL, FORUM_URL],
@@ -63,7 +63,7 @@ export default function AboutPage() {
   return (
     <div className="aboutPage">
       <Head>
-        <title>{`${TITLE} - Free GeoGuessr alternative`}</title>
+        <title>{`${TITLE} - Geography Guessing Game`}</title>
         <meta name="description" content={DESCRIPTION} />
         {isMainSite && <link rel="canonical" href={`${SITE_URL}/about`} />}
         {!isMainSite && <meta name="robots" content="noindex,nofollow" />}
@@ -84,9 +84,9 @@ export default function AboutPage() {
         <article className="aboutPage__article">
           <p className="aboutPage__back"><a href="/">← Back to the game</a></p>
 
-          <h1>About WorldGuessr</h1>
+          <h1>About Globia</h1>
           <p className="aboutPage__lead">
-            WorldGuessr is a free GeoGuessr alternative. You are dropped somewhere in the world in Google Street View, you look
+            Globia is a free GeoGuessr alternative. You are dropped somewhere in the world in Google Street View, you look
             around for clues, and you place a pin on a map where you think you are. The closer your pin, the more points
             you score. It has unlimited rounds, ranked and private multiplayer, a daily challenge, the largest community map
             library of any free GeoGuessr alternative, and native apps. It is made by an independent developer and its
@@ -105,13 +105,13 @@ export default function AboutPage() {
 
           <h2>Compared with other games</h2>
           <p className="aboutPage__links">
-            <a href="/compare-to-geoguessr">WorldGuessr vs GeoGuessr</a>
-            <a href="/compare-to-openguessr">WorldGuessr vs OpenGuessr</a>
-            <a href="/compare-to-geotastic">WorldGuessr vs Geotastic</a>
+            <a href="/compare-to-geoguessr">Globia vs GeoGuessr</a>
+            <a href="/compare-to-openguessr">Globia vs OpenGuessr</a>
+            <a href="/compare-to-geotastic">Globia vs Geotastic</a>
           </p>
 
           <p className="aboutPage__links aboutPage__footerLinks">
-            <a href="/">Play WorldGuessr</a>
+            <a href="/">Play Globia</a>
             <a href="/daily">Daily challenge</a>
             <a href="/maps">Community maps</a>
             <a href="/leaderboard">Leaderboard</a>

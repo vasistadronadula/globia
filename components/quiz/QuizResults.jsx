@@ -44,11 +44,11 @@ async function drawCard(canvas, { headline, result, detail, quiz, placement, dat
     return lines;
   };
   const blocks = [
-    { font: '600 52px Lexend, sans-serif', color: '#fff', size: 52, lead: 64, lines: wrap(headline, '600 52px Lexend, sans-serif') },
-    { font: '800 132px Lexend, sans-serif', color: '#ffce56', size: 132, lead: 132, gap: 28, lines: [result] },
-    detail && { font: '500 38px Lexend, sans-serif', color: '#fff', size: 38, lead: 46, gap: 8, lines: [detail] },
-    { font: '600 38px Lexend, sans-serif', color: '#a7efbc', size: 38, lead: 48, gap: 34, lines: wrap(quiz, '600 38px Lexend, sans-serif') },
-    placement && { font: '600 28px Lexend, sans-serif', color: '#ffce56', size: 28, lead: 34, gap: 16, lines: [placement] },
+    { font: '600 52px "Chakra Petch", "Exo 2", sans-serif', color: '#fff', size: 52, lead: 64, lines: wrap(headline, '600 52px "Chakra Petch", "Exo 2", sans-serif') },
+    { font: '800 132px "Chakra Petch", "Exo 2", sans-serif', color: '#4ADE80', size: 132, lead: 132, gap: 28, lines: [result] },
+    detail && { font: '500 38px "Exo 2", sans-serif', color: '#fff', size: 38, lead: 46, gap: 8, lines: [detail] },
+    { font: '600 38px "Chakra Petch", "Exo 2", sans-serif', color: '#38BDF8', size: 38, lead: 48, gap: 34, lines: wrap(quiz, '600 38px "Chakra Petch", "Exo 2", sans-serif') },
+    placement && { font: '600 28px "Chakra Petch", "Exo 2", sans-serif', color: '#4ADE80', size: 28, lead: 34, gap: 16, lines: [placement] },
   ].filter(Boolean);
   const height = blocks.reduce((sum, b) => sum + (b.gap || 0) + b.size + (b.lines.length - 1) * b.lead, 0);
   let y = Math.max(20, (500 - height) / 2);
@@ -59,14 +59,14 @@ async function drawCard(canvas, { headline, result, detail, quiz, placement, dat
     block.lines.forEach((text, i) => ctx.fillText(text, 64, y + i * block.lead, width));
     y += (block.lines.length - 1) * block.lead;
   }
-  ctx.font = '48px "Jockey One", sans-serif';
+  ctx.font = '700 48px "Chakra Petch", "Exo 2", sans-serif';
   ctx.fillStyle = '#fff';
-  ctx.fillText('WorldGuessr', 64, 572);
-  const divider = 64 + ctx.measureText('WorldGuessr').width + 24;
+  ctx.fillText('Globia', 64, 572);
+  const divider = 64 + ctx.measureText('Globia').width + 24;
   ctx.fillStyle = '#ffffff66';
   ctx.fillRect(divider, 540, 2, 32);
-  ctx.font = '500 28px Lexend, sans-serif';
-  ctx.fillStyle = '#c3d3c9';
+  ctx.font = '500 28px "Exo 2", sans-serif';
+  ctx.fillStyle = '#c7e9fb';
   ctx.fillText(date, divider + 24, 566);
   return new Promise(resolve => canvas.toBlob(resolve));
 }

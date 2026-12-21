@@ -3,6 +3,7 @@ import CountryFlag from '../utils/countryFlag';
 import { nameGlowProps, GlowName } from '../utils/usernameWithFlag';
 import { resolveLeague } from '../utils/leagues';
 import useCountUp from '../utils/useCountUp';
+import { FaPen } from 'react-icons/fa6';
 
 /* ===========================================================================
  *  THE PLAYER CARD — the whole top-right corner of the home screen.
@@ -62,6 +63,7 @@ export default function PlayerCard({
   friendRequests = 0,
   onOpenProfile,
   onOpenElo,
+  onOpenEdit,
 }) {
   const { t: text } = useTranslation('common');
 
@@ -73,6 +75,8 @@ export default function PlayerCard({
 
   const username = session?.token?.username;
   const countryCode = session?.token?.countryCode || null;
+  const initial = String(username || 'G').trim().charAt(0).toUpperCase() || 'G';
+  const xpText = Number(session?.token?.totalXp || 0).toLocaleString();
   // THE FIRST PLACE A BUYER LOOKS. There is no roster up here, so the equipped
   // sku comes straight off the session — which useStampShop patches in place on
   // equip (applyEntitlements), so the halo appears under the cursor rather than
@@ -123,6 +127,8 @@ export default function PlayerCard({
           aria-label={text('profile')}
         />
 
+        <span className="pcard__avatar" aria-hidden="true">{initial}</span>
+
         <span className="pcard__body">
           {/* Line 1 — who the card belongs to. */}
           <span className="pcard__name">
@@ -130,55 +136,49 @@ export default function PlayerCard({
                 add a flex item, a gap or a pixel of width to the card. */}
             <GlowName glow={glow}>{username}</GlowName>
             {countryCode && <CountryFlag countryCode={countryCode} size={0.78} marginRight="0" />}
+            {league && (
+              <span className="pcard__tierPill" title={league.name} aria-label={league.name}>
+                <span className="pcard__leagueEmoji" role="img" aria-hidden="true">{league.emoji}</span>
+                <span className="pcard__tierText">{league.name}</span>
+              </span>
+            )}
           </span>
 
-          {/* Line 2 — the rating, its unit, then the tier badge. The badge sits
-              LAST so the line starts on a digit: leading with the emoji pushed
-              the visible start of this line right by its side bearing and the
-              two lines stopped sharing a left edge. Weight is the hierarchy —
-              700 on the digits, 400 and dimmed on the unit.
+          {/* Line 2 — interactive ELO metric + compact XP metric */}
+          <span className="pcard__metrics">
+            <button
+              type="button"
+              className="pcard__stat pcard__statBtn"
+              onClick={() => onOpenElo?.()}
+              aria-label={text('ELO')}
+            >
+              {!eloData ? (
+                <span className="pcard__eloValue">...</span>
+              ) : (
+                <span className="pcard__eloValue">
+                  <span className="pcard__eloFinal" aria-hidden="true">{eloFinal}</span>
+                  <span className="pcard__eloLive" style={eloTint}>{animatedElo}</span>
+                </span>
+              )}
+              <span className="pcard__eloUnit">{text('ELO')}</span>
+            </button>
+            <span className="pcard__dot" aria-hidden="true">•</span>
+            <span className="pcard__xp">{xpText} <span>XP</span></span>
+          </span>
+        </span>
 
-              THE DIGITS CARRY THE TIER'S COLOUR and the badge repeats it as a
-              glyph. That is one fact said two ways on purpose: the colour is
-              what you read at a glance across the corner of the screen, the
-              emoji is what makes it legible to anyone who cannot tell #cd7f32
-              from #ffd700. The unit stays dimmed white — tinting it too would
-              turn the whole line one colour and lose the weight hierarchy. */}
-          {/* The one exception to "the card opens Profile": the rating line
-              routes to the ELO page instead. It sits above .pcard__hit in the
-              stacking order, so a press here never reaches it — no
-              stopPropagation needed, because they are siblings and the click
-              simply lands on whichever is on top. */}
+        {onOpenEdit && (
           <button
             type="button"
-            className="pcard__stat pcard__statBtn"
-            onClick={() => onOpenElo?.()}
-            aria-label={text('ELO')}
+            className="pcard__editBtn"
+            onClick={() => onOpenEdit()}
+            title="Edit Profile"
+            aria-label="Edit Profile"
           >
-            {/* Before the rating arrives there is nothing to reserve against,
-                so the placeholder is just the placeholder — no sizer, no
-                overlay, and no box pretending to be four digits wide. */}
-            {!eloData ? (
-              <span className="pcard__eloValue">...</span>
-            ) : (
-              // Inline, not a class: the palette is seasonal and the server can
-              // re-anchor it at runtime (see resolveLeague), so a stylesheet
-              // full of per-tier classes would need a deploy to stay honest.
-              // The sizer is `visibility: hidden` and paints nothing, so it does
-              // not need the tint — only the live copy is ever seen.
-              <span className="pcard__eloValue">
-                <span className="pcard__eloFinal" aria-hidden="true">{eloFinal}</span>
-                <span className="pcard__eloLive" style={eloTint}>{animatedElo}</span>
-              </span>
-            )}
-            <span className="pcard__eloUnit">{text('ELO')}</span>
-            {league && (
-              <span className="pcard__leagueEmoji" title={league.name} aria-label={league.name} role="img">
-                {league.emoji}
-              </span>
-            )}
+            <FaPen aria-hidden="true" />
+            <span className="pcard__editLabel">Edit</span>
           </button>
-        </span>
+        )}
 
         {/* Pending friend requests, as a SIGN and not a door — it is
             pointer-transparent, so pressing it opens Profile like the rest of

@@ -12,7 +12,7 @@ import CountryFlag from "./utils/countryFlag";
 import { fetchWithFallback } from "./utils/retryFetch";
 import Season0Badges from "./season0Badges";
 
-export default function AccountView({ accountData, setAccountData, eloData, session, setSession, isPublic = false, username = null, viewingPublicProfile = false, ws = null }) {
+export default function AccountView({ accountData, setAccountData, eloData, session, setSession, isPublic = false, username = null, viewingPublicProfile = false, ws = null, onEditProfile = null }) {
     const { t: text, lang } = useTranslation("common");
     const [showForcedNameChangeModal, setShowForcedNameChangeModal] = useState(false);
     const [showCountrySelector, setShowCountrySelector] = useState(false);
@@ -125,6 +125,15 @@ export default function AccountView({ accountData, setAccountData, eloData, sess
                     ))}
                 </div>
                 {!isPublic && <div className="player-edit">
+                    {onEditProfile && (
+                        <button
+                            type="button"
+                            className="account-profile-action"
+                            onClick={onEditProfile}
+                        >
+                            <FaPen aria-hidden="true" /> Edit Profile
+                        </button>
+                    )}
                     {isForcedNameChange ? (
                         // Forced name change - always show button, ignore cooldowns
                         <button

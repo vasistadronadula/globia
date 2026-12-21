@@ -8,9 +8,13 @@
   margin: 12px;
   padding: 16px min(4.5vw, 18px) 18px;
   gap: 12px;
-  background: #102b1c;
-  border-radius: 18px;
+  background: linear-gradient(152deg, rgba(16, 42, 92, 0.92) 0%, rgba(7, 21, 47, 0.96) 58%, rgba(2, 8, 23, 0.98) 100%);
+  backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.52);
+  border-radius: 24px;
   color: white;
+  box-shadow: 0 26px 76px rgba(2, 8, 23, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .header, .field, .share, .field button, .list li, .invite, .invite span {
@@ -50,7 +54,8 @@
   width: 36px;
   height: 36px;
   font-size: 1.1rem;
-  background: #218747;
+  background: linear-gradient(145deg, #FFFFFF 0%, #DBEAFE 100%);
+  color: #041029;
 }
 .field button:disabled { background-color: #ffffff15; cursor: default; transform: none; box-shadow: none; }
 .form p { margin-top: 8px; font-size: .85rem; }
@@ -64,7 +69,7 @@
 .empty .field button { width: 42px; height: 42px; }
 .empty .field button:disabled { background: transparent; color: #ffffffbf; }
 .dialog.empty .share { min-height: 52px; border-radius: 12px; }
-.empty .share:not(:hover) { box-shadow: 0 4px #105e31; }
+.empty .share:not(:hover) { box-shadow: 0 4px #0284C7; }
 
 .list {
   position: relative;
@@ -104,7 +109,7 @@
   transition: background-color .2s;
 }
 .list li[data-online="true"] { min-height: 46px; }
-.list li[data-online="true"]::before { background: #4ade80; }
+.list li[data-online="true"]::before { background: #3B82F6; box-shadow: 0 0 8px #93C5FD; }
 .lastSeen {
   flex: none;
   margin-left: auto;
@@ -131,7 +136,7 @@
 .invite:hover:enabled { background: #8bc0ff; transform: scale(1.05); }
 .invite:disabled { cursor: default; }
 .invite span { color: inherit; transition: opacity .15s; }
-.invite[data-sent="true"] { background: #4ade80; }
+.invite[data-sent="true"] { background: rgba(37, 99, 235, 0.38); border: 1px solid #FFFFFF; color: #FFFFFF; }
 .invite[data-sent="true"] span { opacity: 0; }
 .invite > svg { position: absolute; animation: confirm .2s ease-out; }
 
@@ -140,11 +145,12 @@
   flex: none;
   min-height: 44px;
   padding: 6px 10px;
-  background: #218747;
+  background: linear-gradient(145deg, #FFFFFF 0%, #DBEAFE 100%);
+  color: #041029;
   font-size: clamp(.8rem, 4vw, .95rem);
 }
 .share svg { flex: none; font-size: 1.2rem; }
-.dialog .share:hover, .field button:hover:enabled { background-color: #259e50; }
+.dialog .share:hover, .field button:hover:enabled { filter: brightness(1.08); }
 
 .form p, .list li, .lastSeen, .invite { animation: appear .22s ease-out; }
 @keyframes appear {

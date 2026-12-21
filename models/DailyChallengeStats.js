@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const BUCKET_COUNT = 31;
 const ROUNDS_PER_DAY = 3;

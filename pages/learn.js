@@ -35,7 +35,7 @@ React.useEffect(() => {
   return (
     <>
     <Head>
-      <title>WorldGuessr - Learn Mode</title>
+      <title>Globia - Learn Mode</title>
       <meta name="description" content="Learn Mode - Improve your Geoguessr skills by guessing & learning with community explanations of strategies you could've used to pinpoint each location." />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <meta name="theme-color" content="#000000" />
@@ -62,7 +62,7 @@ React.useEffect(() => {
 
 
           <div className="home__ui" style={{backgroundColor: 'rgba(0,0,0,0.5)', padding: '20px', borderRadius: '10px'}}>
-            <h1 className="home__title">WorldGuessr</h1>
+            <h1 className="home__title">Globia</h1>
             <h2 className="home__subtitle">Learn Mode <span className="home__subtitle--highlight" style={{color: 'orange'}}
             >(Beta)</span></h2>
 

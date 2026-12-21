@@ -1,10 +1,8 @@
-import { memo, useEffect } from "react";
-import PlaywireAd, { propsEqual } from "./bannerAdPlaywire";
-import { noteAdSlot } from "./utils/adArm";
+import { memo } from "react";
+import { propsEqual } from "./bannerAdPlaywire";
 
-function BannerAd(props) {
-  useEffect(noteAdSlot, []);
-  return <PlaywireAd {...props} />;
+function BannerAd() {
+  return null;
 }
 
 export default memo(BannerAd, propsEqual);

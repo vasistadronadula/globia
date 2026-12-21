@@ -19,7 +19,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.74) 100%);
+  background:
+    radial-gradient(ellipse 80% 55% at 18% 18%, rgba(56, 189, 248, 0.16), transparent 56%),
+    linear-gradient(180deg, rgba(4, 11, 22, 0.56) 0%, rgba(7, 36, 78, 0.64) 100%);
   pointer-events: none;
 }
 
@@ -82,8 +84,9 @@
   border: 0;
   background: none;
   color: #fff;
-  font-family: "Jockey One", "Jockey One Fallback", sans-serif;
-  font-size: 1.9rem;
+  font-family: "Chakra Petch", "Exo 2", sans-serif;
+  font-weight: 700;
+  font-size: 1.8rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -242,8 +245,8 @@
 
 .title {
   margin: 0;
-  font-family: "Lexend", "Lexend Fallback", sans-serif;
-  font-weight: 600;
+  font-family: "Chakra Petch", "Exo 2", sans-serif;
+  font-weight: 700;
   font-size: clamp(2rem, 4.5vw, 3.75rem);
   line-height: 1.02;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);

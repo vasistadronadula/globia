@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Shape mirrors DailyChallengeScore.rounds — keeps the claim migration
 // path a straight copy.

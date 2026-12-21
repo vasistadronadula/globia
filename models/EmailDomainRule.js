@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Per-domain decisions for the email-code signup, on top of the static lists
 // in serverUtils/emailDomains.js. Lets the allowlist grow without a deploy:

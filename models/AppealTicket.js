@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // One judged ban-appeal ticket, pushed by the Discord bot once it has decided
 // the outcome and who did the work. Write-once: a ticket is never re-judged.

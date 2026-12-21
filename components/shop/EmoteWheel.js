@@ -71,9 +71,9 @@ function playLandings(cellEls, changed) {
     try {
       el.animate(
         [
-          { transform: 'scale(0.82)', boxShadow: '0 0 0 0 rgba(74, 222, 128, 0.55)' },
-          { transform: 'scale(1.09)', boxShadow: '0 0 0 7px rgba(74, 222, 128, 0)', offset: 0.55 },
-          { transform: 'scale(1)', boxShadow: '0 0 0 10px rgba(74, 222, 128, 0)' },
+          { transform: 'scale(0.82)', boxShadow: '0 0 0 0 rgba(96, 165, 250, 0.55)' },
+          { transform: 'scale(1.09)', boxShadow: '0 0 0 7px rgba(96, 165, 250, 0)', offset: 0.55 },
+          { transform: 'scale(1)', boxShadow: '0 0 0 10px rgba(96, 165, 250, 0)' },
         ],
         {
           duration: 340,

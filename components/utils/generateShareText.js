@@ -16,5 +16,5 @@ export default function generateShareText({ rounds, totalPoints, maxPoints, mode
   const starCount = Math.round((totalPoints / maxPoints) * 3);
   const stars = "\u2B50".repeat(Math.max(starCount, 0));
 
-  return `\u{1F30D} WorldGuessr \u2014 ${modeLabel}\n${stars} ${totalPoints} / ${maxPoints}\n\n${squares}\n\nPlay free: worldguessr.com`;
+  return `\u{1F30D} Globia \u2014 ${modeLabel}\n${stars} ${totalPoints} / ${maxPoints}\n\n${squares}\n\nPlay free: worldguessr.com`;
 }

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // One-time codes that carry a game session from the CrazyGames embed
 // (partitioned storage) to top-level worldguessr.com so forum SSO works.

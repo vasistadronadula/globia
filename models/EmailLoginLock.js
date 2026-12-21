@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Short-lived per-email mutexes for the email-code login
 // (serverUtils/loginLocks.js). ONE row per key, held until `until`:

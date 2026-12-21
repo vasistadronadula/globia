@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Audit trail of every call the support agent makes (api/support/*). One row
 // per call, reads included, so a wrong answer or a wrong change can always be

@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// One-command setup for new developers and coding agents.
+// One-command setup for Globia developers and coding agents.
 // Usage:  node scripts/setup.mjs
 //
 // What it does:
 //   1. Checks Node >= 20
 //   2. Installs dependencies (pnpm@9.15.9)
-//   3. Starts MongoDB via Docker Compose (if not already running)
-//   4. Copies .env.example to .env (if .env doesn't exist)
-//   5. Seeds the database
+//   3. Copies .env.example to .env (if .env doesn't exist)
+//   4. Seeds the Neon Lakebase Postgres schema & baseline config (if DATABASE_URL is set)
 //
 // After this, run `pnpm dev` and open http://localhost:3000.
 
 import { execSync } from 'child_process';
-import { existsSync, copyFileSync } from 'fs';
+import { existsSync, copyFileSync, readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -22,14 +21,6 @@ process.chdir(root);
 function run(cmd, opts = {}) {
   console.log(`\n> ${cmd}`);
   execSync(cmd, { stdio: 'inherit', cwd: root, ...opts });
-}
-
-function check(cmd) {
-  try {
-    return execSync(cmd, { cwd: root, encoding: 'utf8' }).trim();
-  } catch {
-    return null;
-  }
 }
 
 // ── 1. Node version ─────────────────────────────────────────────────
@@ -44,28 +35,7 @@ console.log(`Node ${process.version} OK`);
 console.log('\nInstalling dependencies...');
 run('npx -y pnpm@9.15.9 install');
 
-// ── 3. MongoDB via Docker Compose ───────────────────────────────────
-const dockerUp = check('docker compose ps --services --filter status=running');
-if (dockerUp && dockerUp.includes('mongo')) {
-  console.log('\nMongoDB container already running.');
-} else {
-  if (!check('docker --version')) {
-    console.error('\nDocker is not installed or not in PATH.');
-    console.error('Install Docker Desktop: https://www.docker.com/products/docker-desktop/');
-    console.error('Then re-run this script.');
-    process.exit(1);
-  }
-  console.log('\nStarting MongoDB...');
-  run('docker compose up -d');
-  // Wait for Mongo to accept connections before seeding.
-  console.log('Waiting for MongoDB to be ready...');
-  for (let i = 0; i < 30; i++) {
-    if (check('docker compose exec mongo mongosh --eval "db.runCommand({ping:1})" --quiet')) break;
-    execSync('node -e "setTimeout(()=>{},1000)"', { stdio: 'ignore' });
-  }
-}
-
-// ── 4. Copy .env ────────────────────────────────────────────────────
+// ── 3. Copy .env ────────────────────────────────────────────────────
 const envPath = resolve(root, '.env');
 const examplePath = resolve(root, '.env.example');
 if (existsSync(envPath)) {
@@ -73,12 +43,18 @@ if (existsSync(envPath)) {
 } else {
   copyFileSync(examplePath, envPath);
   console.log('\nCopied .env.example to .env');
-  console.log('NOTE: Edit .env to add your Google OAuth credentials for login.');
+  console.log('NOTE: Edit .env to add your Neon DATABASE_URL and Google OAuth credentials.');
 }
 
-// ── 5. Seed database ────────────────────────────────────────────────
-console.log('\nSeeding database...');
-run('node scripts/seed.mjs');
+// ── 4. Seed database ────────────────────────────────────────────────
+const envText = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
+const hasDbUrl = /^DATABASE_URL=.+/m.test(envText) && !/your-neon-host/.test(envText);
+if (hasDbUrl) {
+  console.log('\nInitializing Neon Postgres tables and seeding baseline data...');
+  run('node scripts/seed.mjs');
+} else {
+  console.log('\nSkipping seed: set DATABASE_URL in .env to your Neon Postgres URL, then run `node scripts/seed.mjs`.');
+}
 
 console.log('\n──────────────────────────────────────');
 console.log('Setup complete! Run:  pnpm dev');

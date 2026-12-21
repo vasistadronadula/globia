@@ -46,7 +46,7 @@
   outline: 0;
   background: transparent;
   color: white;
-  font: 16px Lexend, sans-serif;
+  font: 16px "Exo 2", "Chakra Petch", sans-serif;
 }
 
 .playerSearch::placeholder {
@@ -67,7 +67,7 @@
   position: relative;
   box-sizing: border-box;
   max-width: 52%;
-  font: 500 14px Lexend, sans-serif;
+  font: 600 14px "Chakra Petch", "Exo 2", sans-serif;
 }
 
 .typeFilter span {
@@ -155,8 +155,8 @@
 .loadingSpinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  border-top: 3px solid #4CAF50;
+  border: 3px solid rgba(148, 227, 255, 0.28);
+  border-top: 3px solid #4ADE80;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 16px;
@@ -325,7 +325,7 @@
 
 .eloRefund {
   margin-left: 6px;
-  color: #4CAF50;
+  color: #4ADE80;
   font-size: 0.8rem;
   font-weight: 500;
   white-space: nowrap;
@@ -484,7 +484,7 @@
   padding: 0 24px;
   transform: translateY(-50%);
   color: white;
-  font: 500 1.1rem Lexend, sans-serif;
+  font: 600 1.1rem "Chakra Petch", "Exo 2", sans-serif;
   text-align: center;
 }
 

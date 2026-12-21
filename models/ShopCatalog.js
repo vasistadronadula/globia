@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // OVERRIDE LAYER ONLY. The real catalog — every sku, its name, its art and its
 // base price — lives in code at shared/shop/catalog.js so it ships, reviews and

@@ -24,13 +24,21 @@
 // Anything env-gated imported below inherits this fix for free. Do not convert
 // this back to the function form.
 import 'dotenv/config';
-import uws from 'uWebSockets.js';
+import uwsCompat from './uwsCompat.js';
+let uws;
+try {
+  const nativeUws = await import('uWebSockets.js');
+  uws = nativeUws.default || nativeUws;
+} catch (err) {
+  console.warn(`[WARN] uWebSockets.js unavailable on Node ${process.version}; using ws compatibility server (${err.message.split('\n')[0]})`);
+  uws = uwsCompat;
+}
 import fs from 'fs';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import Player from './classes/Player.js';
 import { v4 as uuidv4 } from 'uuid';
 import User, { USERNAME_COLLATION } from '../models/User.js';
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 import Game, { pendingResults } from './classes/Game.js';
 import setCorsHeaders from '../serverUtils/setCorsHeaders.js';
 import { getActivePlayerCount, getPlatformDistribution } from '../serverUtils/playerCounts.js';
@@ -686,15 +694,15 @@ function blockUnnamed(player, viaGameJoinError = false, requestId) {
 }
 
 // connect to db
-if (!process.env.MONGODB) {
-  console.log("[MISSING-ENV WARN] MONGODB env variable not set");
+if (!process.env.DATABASE_URL) {
+  console.log("[MISSING-ENV WARN] DATABASE_URL env variable not set");
   dbEnabled = false;
 } else {
-  // Connect to MongoDB
+  // Connect to Neon Lakebase Postgres
   if (mongoose.connection.readyState !== 1) {
     try {
-      await mongoose.connect(process.env.MONGODB);
-      console.log('[INFO] Database Connected');
+      await mongoose.connect(process.env.DATABASE_URL);
+      console.log('[INFO] Neon Postgres Database Connected');
     } catch (error) {
       console.error('[ERROR] Database connection failed!', error.message);
       console.log(error);
@@ -886,7 +894,7 @@ app.get('/', (res, req) => {
   setCorsHeaders(res);
   res.writeHeader('Content-Type', 'text/html');
   res.writeStatus('200 OK');
-  res.end("WorldGuessr - Powered by uWebSockets.js<br>Headers: "+headerKb.toFixed(2)+'kb');
+  res.end("Globia - WebSocket Server<br>Headers: "+headerKb.toFixed(2)+'kb');
 });
 
 app.get('/playercnt', (res) => {
@@ -1925,6 +1933,48 @@ app.ws('/wg', {
         }
       }
 
+      // Real-time WebRTC voice state + signaling (lobby and in-game).
+      if (json.type === 'voiceState' && player.gameId && games.has(player.gameId)) {
+        const game = games.get(player.gameId);
+        if (!game.players[player.id] || player.banned) return;
+        const teamCapable = !!(game.teamDuel || game.teamGame || game.is2v2Lobby);
+        const channel = (teamCapable && json.channel === 'team') ? 'team' : 'all';
+        const statePayload = {
+          type: 'voicePeerState',
+          id: player.id,
+          username: player.username,
+          micOn: !!json.micOn,
+          speakerOn: json.speakerOn !== false,
+          speaking: !!json.speaking,
+          channel,
+        };
+        player.voiceState = statePayload;
+        if (channel === 'team') {
+          const team = game.players[player.id]?.team;
+          if (team === 'a' || team === 'b') game.sendTeam(team, statePayload);
+        } else {
+          game.sendAllPlayers(statePayload);
+        }
+      }
+
+      if (json.type === 'voiceSignal' && player.gameId && games.has(player.gameId)) {
+        const game = games.get(player.gameId);
+        if (!game.players[player.id] || player.banned) return;
+        const targetId = json.to;
+        if (typeof targetId !== 'string' || targetId === player.id) return;
+        if (!game.players[targetId]) return;
+        if (!json.signal || typeof json.signal !== 'object') return;
+        const targetPlayer = players.get(targetId);
+        if (!targetPlayer || targetPlayer.disconnected) return;
+        targetPlayer.send({
+          type: 'voiceSignal',
+          from: player.id,
+          username: player.username,
+          team: game.players[player.id]?.team ?? null,
+          signal: json.signal,
+        });
+      }
+
       // Host force-ends a stalled round (private games only). The use case is
       // timer-disabled parties where idle players hold the round open forever;
       // the collapse reuses the "everyone placed" path — pull nextEvtTime to
@@ -2873,6 +2923,33 @@ app.ws('/wg', {
 
       if (json.type === 'getFriends') {
         player.sendFriendData();
+      }
+
+      if (json.type === 'getOnlinePlayers') {
+        const rawSearch = typeof json.search === 'string' ? json.search.trim().toLowerCase().slice(0, 30) : '';
+        const list = [];
+        for (const p of players.values()) {
+          if (!p || p.disconnected || p.isBot || !p.username || !p.accountId) continue;
+          if (player.accountId && p.accountId === player.accountId) continue;
+          if (rawSearch && !p.username.toLowerCase().includes(rawSearch)) continue;
+          list.push({
+            id: p.accountId,
+            socketId: p.id,
+            username: p.username,
+            countryCode: p.countryCode || null,
+            elo: typeof p.elo === 'number' ? Math.round(p.elo) : null,
+            nameGlow: p.nameGlow ?? null,
+            allowFriendReq: p.allowFriendReq !== false,
+            status: p.inQueue ? 'queue' : (p.gameId ? 'ingame' : 'online'),
+          });
+        }
+        const statusRank = { online: 0, queue: 1, ingame: 2 };
+        list.sort((a, b) => (statusRank[a.status] - statusRank[b.status]) || ((b.elo ?? 0) - (a.elo ?? 0)));
+        player.send({
+          type: 'onlinePlayers',
+          players: list.slice(0, 48),
+          totalOnline: list.length,
+        });
       }
 
       if (json.type === 'sendFriendRequest') {

@@ -16,33 +16,35 @@
     --hud-plate-border: 2px solid var(--primary);
     --hud-plate-radius: 16px;
     --hud-plate-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.35),
-        0 4px 12px rgba(36, 87, 52, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        0 8px 32px rgba(2, 8, 23, 0.55),
+        0 4px 12px rgba(11, 34, 73, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     --hud-plate-text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .round-chip {
     position: relative;
     isolation: isolate;
-    display: flex;
-    flex-direction: column;
+    display: inline-flex;
+    flex-direction: row;
     align-items: center;
-    text-align: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: left;
     box-sizing: border-box;
     width: max-content;
-    padding: 8px 20px 10px;
-    font-family: lexend, "Lexend", sans-serif;
+    padding: 5px 14px 5px 6px;
+    font-family: "Chakra Petch", "Exo 2", sans-serif;
     font-weight: 600;
-    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-size: clamp(0.84rem, 1.25vw, 0.98rem);
     line-height: 1.15;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.03em;
     font-variant-numeric: tabular-nums;
     color: white;
     background: var(--hud-plate-bg);
     background-color: var(--hud-plate-fill);
     border: var(--hud-plate-border);
-    border-radius: var(--hud-plate-radius);
+    border-radius: 999px;
     box-shadow: var(--hud-plate-shadow);
     text-shadow: var(--hud-plate-text-shadow);
     user-select: none;
@@ -51,13 +53,25 @@
 }
 
 .round-chip .timer__round-label {
-    font-size: 0.7em;
-    opacity: 0.75;
-    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(29, 78, 216, 0.42);
+    border: 1px solid rgba(147, 197, 253, 0.34);
+    color: #DBEAFE;
+    font-size: 0.72em;
+    font-weight: 700;
+    opacity: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .round-chip .timer__main-row {
-    font-size: 1.1em;
+    font-size: 1.04em;
+    font-weight: 700;
+    color: #FFFFFF;
     white-space: nowrap;
 }
 

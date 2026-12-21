@@ -998,7 +998,7 @@ export default function ModDashboard({ session }) {
         <div className={styles.unauthorizedContent}>
           <span className={styles.unauthorizedIcon}>🔒</span>
           <h2>Access Denied</h2>
-          <p>You need staff privileges to access the WorldGuessr mod dashboard.</p>
+          <p>You need staff privileges to access the Globia mod dashboard.</p>
           <button
             className={styles.backBtn}
             onClick={() => window.location.href = navigate('/')}
@@ -1951,7 +1951,7 @@ export default function ModDashboard({ session }) {
           <div className={styles.header}>
             <div className={styles.worldGuessrLogo}>
               <div className={styles.logoIcon}>🌍</div>
-              <h1>WorldGuessr Mod Dashboard</h1>
+              <h1>Globia Mod Dashboard</h1>
             </div>
             <div className={styles.subHeader}>
               <p>Search and review player game history and reports</p>

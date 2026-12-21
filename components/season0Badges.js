@@ -40,7 +40,7 @@ export default function Season0Badges({ profileData, text, variant = 'default' }
         ? profileData.seasonPeakLeague
         : null;
     const joinedMonth = formatJoinMonth(profileData.createdAt);
-    const badgeLabel = withFallback(text, 'ogBadgeLabel', 'WorldGuessr veteran');
+    const badgeLabel = withFallback(text, 'ogBadgeLabel', 'Globia veteran');
     const compact = variant === 'compact';
 
     return (
@@ -92,7 +92,7 @@ export default function Season0Badges({ profileData, text, variant = 'default' }
                         />
                     )}
                     <span className="s1-ogCard__note">
-                        {withFallback(text, 'ogBadgeNote', 'WorldGuessr v2.5')}
+                        {withFallback(text, 'ogBadgeNote', 'Globia v2.5')}
                     </span>
                 </span>
             </button>

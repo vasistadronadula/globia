@@ -113,9 +113,6 @@ export default function MakeMapForm({ map, setMap, createMap }) {
         <li>Add at least {mapConst.MIN_LOCATIONS} locations</li>
         <li>You can make 1 map an hour</li>
         <li>Keep all details in English (no NSFW)</li>
-        {/*  no bullet */}
-        <li style={{marginTop: '10px',fontSize: '1.4em', listStyleType: 'none'}}
-        >Need help? <a style={{color: 'cyan'}} href="https://discord.gg/ADw47GAyS5" target="_blank" rel="noreferrer">Ask in our Discord</a></li>
       </div>
 
       <form className="make-map-form" onSubmit={handleSubmit}>

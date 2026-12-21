@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'crypto';
-import mongoose from 'mongoose';
+import mongoose from '../neonAdapter.js';
 import SupportAction from '../../models/SupportAction.js';
 import { canonicalEmail } from '../emailDomains.js';
 import { verifySender } from './verifySender.js';

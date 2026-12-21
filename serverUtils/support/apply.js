@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import cachegoose from 'recachegoose';
+import { cachegoose } from '../neonAdapter.js';
 import User from '../../models/User.js';
 import SupportRequest from '../../models/SupportRequest.js';
 import { syncedClearCache } from '../cacheBus.js';

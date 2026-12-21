@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Singleton doc holding the ws server's ranked-queue wait samples, so a restart
 // does not blank the queue ETA (see ws/queueEta.js).

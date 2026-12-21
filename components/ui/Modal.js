@@ -144,23 +144,20 @@ export default function Modal({
         }
 
         .modal {
-          /* --washChannels, not a fourth hand-copy of rgba(0, 30, 15): this
-             dialog is rendered INSIDE .settingsPage (settingsModal.js keeps it
-             within its own <Modal>), so it is in the accent scope and follows an
-             equipped background like the page behind it. */
-          background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(var(--washChannels), 0.9) 50%, rgba(0, 0, 0, 0.95) 100%);
-          border-radius: 12px;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: white;
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          background: linear-gradient(152deg, rgba(16, 42, 92, 0.88) 0%, rgba(7, 21, 47, 0.94) 55%, rgba(2, 8, 23, 0.96) 100%);
+          backdrop-filter: blur(32px) saturate(185%);
+          -webkit-backdrop-filter: blur(32px) saturate(185%);
+          border-radius: 26px;
+          border: 1px solid rgba(255, 255, 255, 0.24);
+          border-top-color: rgba(255, 255, 255, 0.56);
+          color: #ffffff;
+          font-family: "Exo 2", "Chakra Petch", -apple-system, BlinkMacSystemFont, sans-serif;
           max-width: 500px;
           width: 100%;
-          /* 100% = backdrop's padded box; the backdrop is fixed top/bottom so
-             this tracks the real visible viewport (vh lies on mobile URL bars) */
           max-height: min(80vh, 100%);
           overflow: hidden;
-          animation: slideIn 0.2s ease-out;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+          animation: slideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          box-shadow: 0 32px 92px rgba(2, 8, 23, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.38);
           display: flex;
           flex-direction: column;
         }
@@ -240,25 +237,23 @@ export default function Modal({
         }
 
         .modal-actions :global(button) {
-          /* The two site base tones, referenced rather than restated: this ramp
-             was the surface colour into the wash colour, written out as two hex
-             literals that no longer matched anything if either base moved. */
-          background: linear-gradient(135deg, rgba(var(--surfChannels), 0.9) 0%, rgba(var(--r), var(--g), var(--b), 0.8) 100%);
-          color: white;
-          border: 2px solid var(--primary);
-          border-radius: 8px;
-          padding: 10px 20px;
+          background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+          color: #041029;
+          border: 1px solid rgba(255, 255, 255, 0.9);
+          border-radius: 999px;
+          padding: 10px 22px;
           font-size: 14px;
-          font-weight: 500;
+          font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          box-shadow: 0 12px 28px rgba(2, 8, 23, 0.48), inset 0 1px 0 #ffffff;
+          transition: all 0.18s ease;
+          font-family: "Chakra Petch", "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .modal-actions :global(button:hover) {
-          background: linear-gradient(135deg, rgba(var(--surfChannels), 1) 0%, rgba(var(--surfChannels), 0.9) 100%);
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(var(--surfChannels), 0.4);
+          filter: brightness(1.04);
+          transform: translateY(-2px);
+          box-shadow: 0 16px 34px rgba(59, 130, 246, 0.38), inset 0 1px 0 #ffffff;
         }
 
         @keyframes fadeIn {

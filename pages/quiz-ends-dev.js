@@ -19,7 +19,7 @@ const SHORT_KEY = 'wg_dev_quiz_short';
 const bar = {
   position: 'fixed', left: 8, bottom: 8, zIndex: 100001, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
   maxWidth: 'calc(100vw - 16px)', padding: '6px 8px', borderRadius: 8, background: 'rgba(0,0,0,0.75)', color: '#fff',
-  font: '12px Lexend, sans-serif',
+  font: '12px "Exo 2", "Chakra Petch", sans-serif',
 };
 
 // A finished fixture as /api/gameDetails returns it once saved. `solo`: this
@@ -97,7 +97,7 @@ export default function QuizEnds() {
           <HistoricalGameView key={`${id}:${run}`} game={savedRef} session={devSession}
             options={{}} onBack={() => setHistoryOpen(false)} />
         ) : (
-          <button type="button" style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translateX(-50%)', font: '16px Lexend, sans-serif', padding: '12px 20px' }}
+          <button type="button" style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translateX(-50%)', font: '16px "Chakra Petch", "Exo 2", sans-serif', padding: '12px 20px' }}
             onClick={() => setHistoryOpen(true)}>Open from History</button>
         )
       ) : (

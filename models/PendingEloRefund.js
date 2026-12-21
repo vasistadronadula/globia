@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Freeze the selection before claiming games. In particular, a temporary
 // ban's reports are already closed by the time a retry runs.

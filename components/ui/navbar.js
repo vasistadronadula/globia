@@ -82,8 +82,8 @@ export default function Navbar({ maintenance, joinCodePress, inCrazyGames, inGam
         <>
             <div inert={!shown || undefined} className={`navbar ${shown ? "" : "hidden"} ${screen == "home" ? "": "navbarColor"} ${screen === "onboarding" ? "onboarding" : ""}`}>
                 <div className={`nonHome ${screen === 'home' ? '' : 'shown'}`}>
-                    {!mapModalOpen && <h1 className="navbar__title desktop" onClick={onNavbarPress}>WorldGuessr</h1>}
-                    {!mapModalOpen && <h1 className="navbar__title mobile" onClick={onNavbarPress}>WG</h1>}
+                    {!mapModalOpen && <h1 className="navbar__title desktop" onClick={onNavbarPress}>Globia</h1>}
+                    {!mapModalOpen && <h1 className="navbar__title mobile" onClick={onNavbarPress}>GL</h1>}
                     {/* Modal gates live on a visibility wrapper (same as
                         AccountBtn / friendBtn below): the back button carries
                         the shared .navBtn hudEnter entrance, and unmounting

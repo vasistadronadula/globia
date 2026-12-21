@@ -75,6 +75,7 @@
     "next": "15.4.5",
     "nodemailer": "^9.0.5",
     "ol": "^9.1.0",
+    "pg": "^8.23.1",
     "react": "19.1.0",
     "react-chartjs-2": "^5.3.0",
     "react-dom": "19.1.0",
@@ -90,7 +91,8 @@
     "sharp": "^0.33.5",
     "uWebSockets.js": "github:uNetworking/uWebSockets.js#v20.52.0",
     "uuid": "^9.0.1",
-    "web-vitals": "^5.3.0"
+    "web-vitals": "^5.3.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@capsizecss/metrics": "^4.1.0",

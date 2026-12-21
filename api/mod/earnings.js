@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../../serverUtils/neonAdapter.js';
 import User from '../../models/User.js';
 import ModPayProfile from '../../models/ModPayProfile.js';
 import ModPayWeek from '../../models/ModPayWeek.js';

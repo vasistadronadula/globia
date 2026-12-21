@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Singleton config docs, keyed by `key` (e.g. 'leagues' holds the league tier
 // table). One doc per config topic, not one doc per tier.

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../../serverUtils/neonAdapter.js';
 import User, { USERNAME_COLLATION } from '../../models/User.js';
 import Report from '../../models/Report.js';
 import ModerationLog from '../../models/ModerationLog.js';

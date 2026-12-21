@@ -29,6 +29,8 @@ import '@mapfinder/quiz-kit/quiz-kit.css';
 import '@mapfinder/quiz-kit/themes/mapfinder.css';
 // Blink rounds (round timer <= 5s): the centered 3-2-1.
 import '@/styles/blink.css';
+// Globia Midnight Atlas & Solar Telemetry design system + orbital globe loader.
+import '@/styles/globiaTheme.css';
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
@@ -36,6 +38,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { asset, stripBase } from '@/lib/basePath';
 import { DEFAULT_BACKGROUND_PATH, accentForSku, backgroundUrlForSku, paintSiteBackground } from '@/lib/siteBackground';
+import { loadFreeCosmetics } from '@/components/shop/customBackgrounds';
 import { useSession } from '@/components/auth/auth';
 import installErrorTracking from '@/lib/errorTracking';
 import { captureAttribution } from '@/components/utils/attribution';
@@ -93,28 +96,12 @@ function App({ Component, pageProps }) {
   // too, and an accent object cannot be an effect dependency (new identity
   // every render). The sku is a plain string and changes exactly when the URL
   // does.
-  const equippedBackgroundSku = session?.token?.cosmetics?.equipped?.background || null;
+  const localCosmetics = typeof window !== 'undefined' ? loadFreeCosmetics() : null;
+  const equippedBackgroundSku = localCosmetics?.background || session?.token?.cosmetics?.equipped?.background || null;
   const equippedBackground = backgroundUrlForSku(equippedBackgroundSku);
-  // components/auth/auth.js: `false` means the session is still resolving,
-  // `null` means genuinely signed out. The difference decides whether "no
-  // background equipped" is an answer or just the absence of one.
   const sessionResolved = session !== false;
 
   useEffect(() => {
-    // A PURCHASED background overrides the default, and THE SESSION IS THE
-    // WRITER OF RECORD — but not the first paint an owner sees. The pre-paint
-    // script in _document replays this device's last equipped background so a
-    // reload does not flash London first; this only confirms or corrects it.
-    //
-    // How the property is written, when it dissolves rather than cuts, why an
-    // unequip REMOVES it instead of writing the default URL into it, and where
-    // the accent lands in all that, are all one decision and they live in one
-    // place: paintSiteBackground() in lib/siteBackground.js, which the shop's
-    // equip calls too. This file's whole remaining job is deciding WHICH
-    // background, and holding off until the file is actually loadable.
-    //
-    // backgroundUrlForSku already applied basePath; the default is a bare
-    // catalogue-style path and still needs it.
     const backgroundPath = equippedBackground || asset(DEFAULT_BACKGROUND_PATH);
     const accent = accentForSku(equippedBackgroundSku);
 
@@ -123,22 +110,6 @@ function App({ Component, pageProps }) {
       if (!cancelled) document.body?.classList.add('app-ready');
     };
 
-    // THE SWAP WAITS FOR THE IMAGE, and the crossfade is what happens after.
-    // Starting the dissolve the moment the session resolves would fade in a
-    // layer pointed at a file the browser has not fetched yet — it would paint
-    // nothing, so the "new" picture would arrive part-way through its own
-    // fade. Preloading first is what makes the dissolve a dissolve.
-    //
-    // Waiting costs an owner nothing on a normal load: the pre-paint script in
-    // _document already put their city up before React existed, a cached image
-    // reports `complete` synchronously, and paintSiteBackground() does not
-    // animate when the target already matches what is painted. What it buys is
-    // the FIRST sign-in on a device, where there is no cached answer.
-    //
-    // IT ONLY HANDS BACK TO THE DEFAULT ONCE THE SESSION HAS RESOLVED. The
-    // first render of every page has no session yet, so running this
-    // unconditionally would dissolve a paying owner's background away to the
-    // stock one and back every single load.
     const settle = () => {
       if (cancelled) return;
       if (equippedBackground || sessionResolved) {

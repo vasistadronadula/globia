@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import NextImage from 'next/image';
 import { useTranslation } from '@/components/useTranslations';
-import { FaLink, FaUserPlus, FaPlus, FaBolt, FaArrowRightToBracket, FaPlay, FaCrown, FaPen, FaEye, FaEyeSlash, FaXmark, FaShuffle, FaEarthAmericas, FaLayerGroup, FaStopwatch, FaLocationCrosshairs, FaChevronRight, FaChevronLeft, FaLock, FaLockOpen, FaQrcode } from 'react-icons/fa6';
+import { FaLink, FaUserPlus, FaPlus, FaBolt, FaArrowRightToBracket, FaPlay, FaCrown, FaPen, FaEye, FaEyeSlash, FaXmark, FaShuffle, FaEarthAmericas, FaLayerGroup, FaStopwatch, FaLocationCrosshairs, FaChevronRight, FaChevronLeft, FaLock, FaLockOpen, FaQrcode, FaMicrophone, FaVolumeHigh, FaVolumeXmark } from 'react-icons/fa6';
 import { toast } from 'react-toastify';
 import UsernameWithFlag from './utils/usernameWithFlag';
 import CountryFlag from './utils/countryFlag';
@@ -10,6 +10,10 @@ import { canShowPartyQr, copyPartyLink, getPartyLink, partyInviteStatus, SHARES_
 import { asset } from '@/lib/basePath';
 import Modal from './ui/Modal';
 import InviteFriendsModal from './inviteFriendsModal';
+import SocialPanel from './social/SocialPanel';
+import VoiceControls from './voice/VoiceControls';
+import { useVoice } from './voice/VoiceProvider';
+import { HIDE_ACCOUNT_UI } from './utils/accountUi';
 import QrCode from './ui/QrCode';
 import styles from '@/styles/partyLobby.module.css';
 import { MODE_LABEL_KEYS } from './modes/quizClient';
@@ -28,6 +32,7 @@ import nameFromCode from './utils/nameFromCode';
 // host controls; once gameData lands, only the server's `host` flag decides.
 export default function PartyLobby({ multiplayerState, handleAction, onEditOptions, inCrazyGames, session, leaving = false }) {
   const { t: text, lang } = useTranslation("common");
+  const { micOn: myMicOn, speakingMap, peerStates, mutedPeers, toggleMutePeer } = useVoice();
 
   // Streamer mode: mask the code on screen while keeping it copyable.
   const [codeHidden, setCodeHidden] = useState(false);
@@ -146,15 +151,22 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
   // One row renderer for the classic roster, the team columns, and the
   // defensive unassigned strip — same name/you/crown/kick furniture, plus a
   // move chevron in team mode for whoever may move this player.
-  const renderPlayerRow = (p, { compact = false, unassigned: isUnassigned = false } = {}) => (
+  const renderPlayerRow = (p, { compact = false, unassigned: isUnassigned = false } = {}) => {
+    const avatarInitial = String(p?.username || 'G').trim().charAt(0).toUpperCase() || 'G';
+    const isSelf = p.id === myId;
+    const isSpeaking = !!(speakingMap?.[p.id] || (peerStates?.[p.id]?.speaking));
+    const hasMic = isSelf ? myMicOn : !!(peerStates?.[p.id]?.micOn);
+    const isMuted = !isSelf && mutedPeers?.has?.(p.id);
+    return (
     <div
       key={p.id}
-      className={`party-lobby__player ${compact ? 'party-lobby__player--compact' : ''} ${movedIds.has(p.id) ? 'party-lobby__player--moved' : ''}`}
+      className={`party-lobby__player ${compact ? 'party-lobby__player--compact' : ''} ${movedIds.has(p.id) ? 'party-lobby__player--moved' : ''} ${isSpeaking ? 'gb-lobby-speaking' : ''}`}
     >
       {/* wg-glow-room: this row clips (globals.scss) and an unrelieved clip
           shears an equipped halo flush with the letterforms. Unconditional, so
           the row is the same row whether or not anyone here owns a glow. */}
       <span className="party-lobby__player-name wg-glow-room">
+        <span className={`gb-lobby-avatar ${isSpeaking ? 'gb-lobby-avatar--speaking' : ''}`} aria-hidden="true">{avatarInitial}</span>
         {/* Dark card → the dark glow variant. The halo idiom below the name is
             the SAME one the "(elo)" suffix uses. */}
         {/* Only the username shrinks: it ellipsises in its own box so the flag
@@ -176,6 +188,22 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
         )}
       </span>
       <span className="party-lobby__player-tags">
+        {hasMic && (
+          <span className={`gb-lobby-micIcon ${isSpeaking ? 'is-speaking' : ''}`} title="Mic Active" aria-label="Mic Active">
+            <FaMicrophone aria-hidden="true" />
+          </span>
+        )}
+        {!isSelf && !pending && (
+          <button
+            type="button"
+            className={`gb-lobby-muteBtn ${isMuted ? 'is-muted' : ''}`}
+            onClick={() => toggleMutePeer(p.id)}
+            title={isMuted ? 'Unmute player' : 'Mute player'}
+            aria-label={isMuted ? `Unmute ${p.username}` : `Mute ${p.username}`}
+          >
+            {isMuted ? <FaVolumeXmark aria-hidden="true" /> : <FaVolumeHigh aria-hidden="true" />}
+          </button>
+        )}
         {p.id === myId && <span className="party-lobby__you">{text("you")}</span>}
         {p.host && <FaCrown className="party-lobby__crown" title={text("host")} />}
         {teamGame && isUnassigned && canMove(p) && (
@@ -218,7 +246,8 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
         )}
       </span>
     </div>
-  );
+    );
+  };
 
   const copyLink = async () => {
     const ok = await copyPartyLink(gameData.code, inCrazyGames);
@@ -270,7 +299,8 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
     <>
       {/* Parties get a wider card (roster + team columns need room); the 2v2
           staging lobby keeps the original compact footprint. */}
-      <div className={`join-party-card party-lobby ${is2v2 ? 'party-lobby--ranked' : 'party-lobby--party'}${leaving ? ' party-lobby--leaving' : ''}`} inert={leaving}>
+      <div className={`join-party-card party-lobby gb-lobby-shell ${!HIDE_ACCOUNT_UI && !leaving ? 'gb-lobby-shell--withSocial' : ''} ${is2v2 ? 'party-lobby--ranked' : 'party-lobby--party'}${leaving ? ' party-lobby--leaving' : ''}`} inert={leaving}>
+        <div className="gb-lobby-arena">
         <div className="party-lobby__header">
           <div className={styles.titleRow}>
             <h2 className="party-lobby__title">
@@ -442,13 +472,27 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
             <div className="party-lobby__roster">
               {players.map((p) => renderPlayerRow(p))}
               {Array.from({ length: emptySeats }).map((_, i) => (
-                <div key={`empty-${i}`} className="party-lobby__player party-lobby__player--empty">
-                  {text("waitingForTeammate")}...
-                </div>
+                canInvite ? (
+                  <button
+                    key={`empty-${i}`}
+                    type="button"
+                    className="party-lobby__player party-lobby__player--empty gb-lobby-emptyBtn"
+                    onClick={() => setInviteCode(gameData.code)}
+                  >
+                    <FaPlus aria-hidden="true" />
+                    <span>{text("inviteFriend") || text("waitingForTeammate")}</span>
+                  </button>
+                ) : (
+                  <div key={`empty-${i}`} className="party-lobby__player party-lobby__player--empty">
+                    {text("waitingForTeammate")}...
+                  </div>
+                )
               ))}
             </div>
           )}
         </div>}
+
+        {!pending && !leaving && <VoiceControls variant="lobby" />}
 
         <div className="party-lobby__footer">
           {host && is2v2 && !teammateSearch && (
@@ -473,6 +517,19 @@ export default function PartyLobby({ multiplayerState, handleAction, onEditOptio
           )}
           {status && <p className="party-lobby__status" style={teammateSearch ? { visibility: 'hidden' } : undefined}>{status}</p>}
         </div>
+        </div>
+
+        {!HIDE_ACCOUNT_UI && !leaving && (
+          <div className="gb-lobby-social">
+            <SocialPanel
+              variant="lobby"
+              session={session}
+              canInvite={canInvite}
+              partyCode={gameData?.code}
+              partyPlayers={players}
+            />
+          </div>
+        )}
       </div>
 
       {qrLink && (

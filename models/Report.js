@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const reportSchema = new mongoose.Schema({
   // Reporter information

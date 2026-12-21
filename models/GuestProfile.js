@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Shape mirrors User.dailyHistory entries so the claim merge is a straight
 // copy with no field renaming.

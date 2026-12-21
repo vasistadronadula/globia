@@ -2,9 +2,9 @@ import { isPokiBuild, reportPokiGameplay } from "./utils/poki";
 import HeadContent from "@/components/headContent";
 import AboutPanel from "@/components/aboutPanel";
 import { ABOUT_HOME, ABOUT_DAILY, ABOUT_COUNTRY_GUESSER } from "@/lib/aboutContent";
-import { FaDiscord, FaMapMarkedAlt } from "react-icons/fa";
-import { FaGear, FaRankingStar, FaYoutube } from "react-icons/fa6";
-import { publishSession, useSession } from "@/components/auth/auth";
+import { FaMapMarkedAlt } from "react-icons/fa";
+import { FaGear, FaPalette, FaRankingStar } from "react-icons/fa6";
+import { publishSession, useSession, signIn } from "@/components/auth/auth";
 import { fetchWithFallback } from "@/components/utils/retryFetch";
 import { markStatsPending, markStatsSaved } from "@/components/utils/progressionCache";
 import 'react-responsive-modal/styles.css';
@@ -67,7 +67,6 @@ const LoginModal = dynamic(() => import("@/components/auth/LoginModal"), { ssr: 
 // CrazyGames only: the link-account prompt for locked modes (see the file).
 const SuggestAccountModal = dynamic(() => import("@/components/suggestAccountModal"), { ssr: false });
 const MapsModal = dynamic(() => import("@/components/maps/mapsModal"), { ssr: false });
-const DiscordModal = dynamic(() => import("@/components/discordModal"), { ssr: false });
 const WhatsNewModal = dynamic(() => import("@/components/ui/WhatsNewModal"), { ssr: false });
 const PendingNameChangeModal = dynamic(() => import("./pendingNameChangeModal"), { ssr: false });
 // Season 1 migration notice. ssr:false + dynamic so it costs the initial bundle
@@ -91,20 +90,20 @@ const loadShopModal = () => {
 };
 const ShopModal = dynamic(loadShopModal, { ssr: false });
 import HudCorner from "@/components/ui/hudCorner";
+import SocialPanel from "@/components/social/SocialPanel";
 import PlayerCard from "@/components/ui/playerCard";
-import AdFreeChip from "@/components/ui/adFreeChip";
-import StampsTile from "@/components/shop/stampsTile";
 import AccountBtn from "@/components/ui/accountBtn";
 import EmoteReactions from "@/components/emoteReactions";
 import GameChat from "@/components/gameChat";
+import { VoiceProvider } from "@/components/voice/VoiceProvider";
+import VoiceControls from "@/components/voice/VoiceControls";
 import WelcomeOverlay from "@/components/welcomeOverlay";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import DailyMenuItem from '@/components/daily/DailyMenuItem';
-import CommunityBanner from '@/components/communityBanner';
 import ModeItem from '@/components/ui/modeItem';
 import { IoCompassOutline, IoMedalOutline, IoFlashOutline, IoPeopleOutline, IoPersonAddOutline, IoLogInOutline, IoGameControllerOutline, IoFlagOutline } from 'react-icons/io5';
-import { EMBED_SOCIAL_LINKS, MORE_GAMES_URL } from '@/components/utils/externalLinks';
+import { MORE_GAMES_URL } from '@/components/utils/externalLinks';
 import msToTime from "@/components/msToTime";
 import { toast, ToastContainer } from "react-toastify";
 import { inIframe, isForbiddenIframe } from "@/components/utils/inIframe";
@@ -128,6 +127,7 @@ import clientConfig from "@/clientConfig";
 import { useGoogleLogin } from "@react-oauth/google";
 // import haversineDistance from "./utils/haversineDistance";
 import StreetView from "./streetview/streetView";
+import { pickVerifiedLocation } from "@/lib/verifyStreetView";
 // import SvEmbedIframe from "./streetview/svHandler"; // REMOVED: Using direct StreetView instead of double-iframe setup
 // In-house WebGL pano for singleplayer No Move mode — only loaded when that mode runs
 const CustomStreetView = dynamic(() => import("./streetview/customStreetView"), { ssr: false });
@@ -235,7 +235,7 @@ function HomeBanner({ width, height, gameDistribution = false, signedIn }) {
             return;
         }
         const home = document.querySelector(".home__content");
-        const controls = document.querySelectorAll(".home__menu, .home__footer .footer_btns, .community_banner, .hudCorner");
+        const controls = document.querySelectorAll(".home__menu, .home__footer .footer_btns, .hudCorner");
         const check = () => {
             const ad = slot.current.getBoundingClientRect();
             setClear(!Array.from(controls).some(control => {
@@ -294,11 +294,11 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
     // loading when the wallet is pressed, leave the profile visible until it is
     // ready instead of flashing the home screen as an accidental fallback.
     useEffect(() => {
-        if (!accountModalOpen || session?.token?.stampsEnabled !== true) return;
+        if (!accountModalOpen) return;
         loadShopModal().catch((error) => {
-            console.error("Failed to preload the Stamps shop:", error);
+            console.error("Failed to preload Customize:", error);
         });
-    }, [accountModalOpen, session?.token?.stampsEnabled]);
+    }, [accountModalOpen]);
 
     const openShopFromAccount = useCallback(() => {
         loadShopModal()
@@ -1165,7 +1165,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
             window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
         } catch (e) { }
     };
-    const [showDiscordModal, setShowDiscordModal] = useState(false);
+    const showDiscordModal = false;
     const [singlePlayerRound, setSinglePlayerRound] = useState(null);
     // Blink round (classic singleplayer and country/continent guesser, round
     // timer <= 5s): 3-2-1 over the blurred pano, the pano shows for the
@@ -1257,31 +1257,6 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
     // wg_secret is already in the localStorage /discourse-sso reads, so the
     // bridge would only copy it onto itself. Embedded contexts (CrazyGames)
     // can't do that — crazyAuth keeps the secret in React state only (never
-    // localStorage), and the iframe origin is a crazygames domain anyway — so
-    // mint a one-time code and hand the session to top-level
-    // www.worldguessr.com (the origin /discourse-sso reads localStorage on)
-    // before continuing to the forum.
-    // Used by the "Join our community" banner button.
-    const openForum = async () => {
-        let forumSecret = null;
-        try { forumSecret = window.localStorage.getItem("wg_secret"); } catch (e) { }
-        if (!forumSecret) forumSecret = session?.token?.secret || null;
-        if (!forumSecret) return window.open("https://worldguessr.forum", "_blank");
-        // Cross-origin parents throw on window.top access; that means iframe
-        const embedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
-        if (!embedded) return window.open("https://worldguessr.forum/session/sso", "_blank");
-        try {
-            const resp = await fetch(clientConfig().apiUrl + "/api/forumBridge", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "create", secret: forumSecret }),
-            });
-            const data = await resp.json();
-            if (data.code) return window.open("https://www.worldguessr.com/forum-bridge?code=" + data.code, "_blank");
-        } catch (e) { }
-        window.open("https://worldguessr.forum", "_blank");
-    };
-
     // Daily challenge navigation (in-app pushState, no real Next route change)
     const screenRef = useRef('home');
     useEffect(() => { screenRef.current = screen; }, [screen]);
@@ -2167,7 +2142,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Play WorldGuessr</title>
+  <title>Play Globia</title>
   <style>
     * {
       margin: 0;
@@ -2224,7 +2199,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 </head>
 <body>
   <div class="container">
-    <h1>Welcome to WorldGuessr!</h1>
+    <h1>Welcome to Globia!</h1>
     <a href="https://worldguessr.com" target="_blank">
       <button class="play-button">Open in New Tab ↗</button>
     </a>
@@ -2452,7 +2427,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 
     // Log commit hash on app startup
     useEffect(() => {
-        console.log(`🌍 WorldGuessr build: ${process.env.NEXT_PUBLIC_COMMIT_HASH || 'unknown'}`);
+        console.log(`🌍 Globia build: ${process.env.NEXT_PUBLIC_COMMIT_HASH || 'unknown'}`);
         console.log(`📅 Build time: ${process.env.NEXT_PUBLIC_BUILD_TIME || 'unknown'}`);
     }, [])
 
@@ -2588,7 +2563,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
         prevScreenForGaRef.current = screen;
         sendEvent("page_view", {
             page_location: window.location.origin + (screen === "home" ? "/" : `/${screen.toLowerCase()}`),
-            page_title: `WorldGuessr - ${screen}`,
+            page_title: `Globia - ${screen}`,
         });
     }, [screen]);
 
@@ -3538,7 +3513,6 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     setMapModal(false);
                     setFriendsModal(false);
                     if (!partyLogin.keepsLoginOpen(data)) setLoginModalOpen(false);
-                    setShowDiscordModal(false);
                     setSelectCountryModalShown(false);
                 }
                 setConnectionErrorModalShown(false);
@@ -4982,22 +4956,21 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                         }
 
                         // Invariant from here down: allLocsArray holds only
-                        // spots not yet played this session. Every pick site
-                        // removes what it takes, so nothing is handed out twice
-                        // and the walk never has to refetch mid-game.
-                        let idx = official ? 0 : Math.floor(Math.random() * pool.length);
-                        if (!official && pool.length > 1) {
-                            // Community maps pick at random, so the spot in play
-                            // can be re-rolled. Bounded, unlike the old loop: a
-                            // one-location map used to spin here forever.
-                            for (let tries = 0; tries < 20 && latLong &&
-                                pool[idx].lat === latLong.lat && pool[idx].long === latLong.long; tries++) {
-                                idx = Math.floor(Math.random() * pool.length);
-                            }
-                        }
-
-                        setAllLocsArray(pool.filter((l, i) => i !== idx));
-                        setLatLong(pool[idx]);
+                        // spots not yet played this session. Verify candidate
+                        // outdoor Street View coverage before mounting to
+                        // avoid black/missing panoramas.
+                        const finishPick = async () => {
+                            if (!isCurrentLocationLoad()) return;
+                            const { location: chosen, remaining } = await pickVerifiedLocation(pool, {
+                                sequential: official,
+                                avoidLatLong: latLong,
+                                requireOfficial: official,
+                            });
+                            if (!isCurrentLocationLoad() || !chosen) return;
+                            setAllLocsArray(remaining);
+                            setLatLong(chosen);
+                        };
+                        finishPick();
 
                         if (data.name) {
 
@@ -5037,22 +5010,34 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
             if (ignoreCache || allLocsArray.length === 0) {
                 fetchMethod()
             } else {
-                // Walk the pool. It only ever holds unplayed spots, so the next
-                // round is just "take one and remove it" — no lookup of the
-                // current location, and no refetch while spots remain.
-                //
-                // The old code looked latLong up in the pool and refetched when
-                // it was missing, which the reveal preloader guaranteed by
-                // removing it. That refetch put every spot already played this
-                // game back into the pool: the actual source of "I got dropped
-                // in the same place twice in one game".
-                setAllLocsArray((prev) => {
-                    if (!isCurrentLocationLoad()) return prev;
-                    if (!prev || prev.length === 0) return prev;
-                    const idx = isOfficialMap(gameOptions) ? 0 : Math.floor(Math.random() * prev.length);
-                    setLatLong(prev[idx]);
-                    return prev.filter((l, i) => i !== idx);
-                });
+                const poolSnapshot = allLocsArrayRef.current || allLocsArray;
+                if (isChinaMode(gameOptions)) {
+                    setAllLocsArray((prev) => {
+                        if (!isCurrentLocationLoad()) return prev;
+                        if (!prev || prev.length === 0) return prev;
+                        const idx = isOfficialMap(gameOptions) ? 0 : Math.floor(Math.random() * prev.length);
+                        setLatLong(prev[idx]);
+                        return prev.filter((_, i) => i !== idx);
+                    });
+                } else {
+                    const official = isOfficialMap(gameOptions);
+                    pickVerifiedLocation(poolSnapshot, {
+                        sequential: official,
+                        avoidLatLong: latLong,
+                        requireOfficial: official,
+                    }).then(({ location: chosen, remaining }) => {
+                        if (!isCurrentLocationLoad()) return;
+                        if (chosen) {
+                            setAllLocsArray(remaining);
+                            setLatLong(chosen);
+                        } else {
+                            fetchMethod();
+                        }
+                    }).catch(() => {
+                        if (!isCurrentLocationLoad()) return;
+                        fetchMethod();
+                    });
+                }
             }
         }
 
@@ -5167,6 +5152,30 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
     // disableEmotes flag is unreadable and the FAB would show dead (server
     // drops emotes in the staging room). In-game surfaces still gate on the
     // server's disableEmotes below.
+    const [showEarthVideo, setShowEarthVideo] = useState(true);
+    useEffect(() => {
+        if (typeof window === "undefined" || typeof document === "undefined") return;
+        const syncVideo = () => {
+            try {
+                const inlineBg = document.documentElement.style.getPropertyValue('--site-bg') || '';
+                const storedBg = window.localStorage.getItem('wg_site_bg') || '';
+                const activeBg = inlineBg || storedBg;
+                const isCustom = !!activeBg && !activeBg.includes('earth-space.webp');
+                setShowEarthVideo(!isCustom);
+            } catch (e) {
+                setShowEarthVideo(true);
+            }
+        };
+        syncVideo();
+        const mo = new MutationObserver(syncVideo);
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+        window.addEventListener('storage', syncVideo);
+        return () => {
+            mo.disconnect();
+            window.removeEventListener('storage', syncVideo);
+        };
+    }, []);
+
     // ── THE TOP-RIGHT COLUMN'S TWO HOMES ──────────────────────────────────
     // It is the home screen's chrome, and it is ALSO on the matchmaking queue —
     // waiting for a match is dead time the player is already staring at, and
@@ -5699,10 +5708,22 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
             };
 
             if (remaining.length > 0) {
-                const loc = isOfficialMap(gameOptions)
-                    ? remaining[0]
-                    : remaining[Math.floor(Math.random() * remaining.length)];
-                take(loc);
+                if (isChinaMode(gameOptions)) {
+                    const loc = isOfficialMap(gameOptions)
+                        ? remaining[0]
+                        : remaining[Math.floor(Math.random() * remaining.length)];
+                    take(loc);
+                    return;
+                }
+                const official = isOfficialMap(gameOptions);
+                pickVerifiedLocation(remaining, {
+                    sequential: official,
+                    avoidLatLong: latLong,
+                    requireOfficial: official,
+                }).then(({ location: verified }) => {
+                    if (cancelled || !verified) return;
+                    take(verified);
+                }).catch(() => {});
                 return;
             }
 
@@ -5820,7 +5841,10 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
     // Once the reserved panorama has loaded under the answer map it can
     // stop rendering. Advancing clears concealment under the loading cover.
     const soloSummary = (screen === "singleplayer" || screen === "countryGuesser") && singlePlayerRound?.done;
-    const svFrameIdle = !!(mpIdle || spPanoConcealed || soloSummary);
+    // Never park active singleplayer/reveal preloads in display:none (.sv-idle)
+    // because Chrome can allocate a 0x0 WebGL framebuffer inside the Embed iframe
+    // and reveal a solid-black panorama on the next round.
+    const svFrameIdle = !!(mpIdle || soloSummary);
     // Blink guess phase: once the veil has covered the Google embed, park the
     // iframe (display:none) until the guess. Kept out of `hidden`: the veil
     // hides it. The WebGL engine parks itself (customStreetView.js).
@@ -5896,14 +5920,38 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
         if (showAboutPanel && window.location.hash === '#about') setAboutOpen(true);
     }, [showAboutPanel]);
 
+    const voiceLive = !!(
+        (multiplayerState?.inGame && multiplayerState?.gameData
+            && (!multiplayerState?.gameData?.public
+                || multiplayerState?.gameData?.team2v2
+                || multiplayerState?.gameData?.duel
+                || (multiplayerState?.gameData?.players?.length || 0) > 1))
+        || multiplayerState?.gameQueued === '2v2'
+    );
+    const inWaitingLobbyScreen = !!(multiplayerState?.inGame
+        && multiplayerState?.gameData?.state === 'waiting'
+        && multiplayerState?.gameData?.public === false);
+    const voiceStackCount = (multiplayerEmotesEnabled && !multiplayerState?.gameData?.disableEmotes && emotesLive ? 1 : 0)
+        + (multiplayerChatEnabled && !multiplayerState?.gameData?.disableChat && !multiplayerState?.gameData?.hostGuest && chatLive ? 1 : 0);
+
     return (
-        <>
+        <VoiceProvider
+            ws={ws}
+            subscribeMessages={subscribeMessages}
+            multiplayerState={multiplayerState}
+            myId={multiplayerState?.gameData?.myId ?? multiplayerState?.queueMyId}
+            myTeam={myEmoteTeam}
+            live={voiceLive}
+            teamCapable={!!(multiplayerState?.gameData?.team2v2 || multiplayerState?.gameData?.teamGame || multiplayerState?.gameData?.is2v2Lobby || multiplayerState?.gameQueued === '2v2')}
+            defaultTeamChannel={!!(multiplayerState?.gameData?.team2v2 || multiplayerState?.gameData?.is2v2Lobby || multiplayerState?.gameQueued === '2v2')}
+            roomCode={multiplayerState?.gameData?.gameId ?? null}
+        >
             <HeadContent
                 text={text}
                 inCoolMathGames={inCoolMathGames}
                 inCrazyGames={inCrazyGames}
                 inGameDistribution={inGameDistribution}
-                titleOverride={initialScreen === 'daily' ? text('dailyTabTitle') : initialScreen === 'china' ? `${text('chinaGuessr')} - WorldGuessr` : initialScreen === 'countryGuesser' ? text('countryGuesserTabTitle') : modeMeta?.title}
+                titleOverride={initialScreen === 'daily' ? text('dailyTabTitle') : initialScreen === 'china' ? `${text('chinaGuessr')} - Globia` : initialScreen === 'countryGuesser' ? text('countryGuesserTabTitle') : modeMeta?.title}
                 descOverride={initialScreen === 'daily' ? text('dailyDescMeta') : initialScreen === 'china' ? text('chinaGuessrTagline') : initialScreen === 'countryGuesser' ? text('countryGuesserDescMeta') : modeMeta?.desc}
                 alternatePath={modeMeta?.alternatePath}
                 imageOverride={modeMeta?.image}
@@ -5930,9 +5978,6 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 <ShopModal
                     session={session}
                     setSession={setSession}
-                    // "Subscribe on YouTube for Stamps": the website and
-                    // CrazyGames only, never another portal or the app's web view.
-                    youtubeOffer={!isApp && !inCoolMathGames && !inGameDistribution && !inPoki && !inSixX && !process.env.NEXT_PUBLIC_SCHOOLGUESSR}
                     coveredEntry={shopModalCoveredEntry}
                     onReady={shopModalCoveredEntry ? completeShopHandoff : undefined}
                     onClose={() => {
@@ -5995,7 +6040,6 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 SDK auth listener re-verifies, and clearing here would kill the
                 gated-join retry mid-conversion. */}
             {linkGoogleModal && inCrazyGames && <SuggestAccountModal shown={linkGoogleModalOpen} setOpen={(v) => { if (!v) setLinkGoogleModalOpen(false); }} variant={linkGoogleModal} inviterName={linkGoogleInviter} />}
-            {showDiscordModal && <DiscordModal shown={true} setOpen={setShowDiscordModal} />}
             {pendingNameChangeModal && <PendingNameChangeModal session={session} isOpen={true} onClose={() => setPendingNameChangeModal(false)} />}
             {/* Season 1 migration notice, once per account. The server decides
                 WHETHER (it omits eloNotice entirely once acked), this decides
@@ -6014,6 +6058,9 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 school build. Both are compile-time flags, so the chat chunk
                 drops out of those bundles entirely. */}
             {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && !process.env.NEXT_PUBLIC_COOLMATH && GameChatMemo}
+            {!inWaitingLobbyScreen && (
+                <VoiceControls variant="ingame" stackCount={voiceStackCount} />
+            )}
             {/* draggablePercent: react-toastify only dismisses a swipe that
                 travels this % of the toast's width (default 80). Mobile toasts
                 are full-width, so the default meant dragging ~80% of the screen
@@ -6185,6 +6232,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     lat={panoSource?.lat}
                     long={panoSource?.long}
                     panoId={panoSource?.panoId}
+                    verifiedPanoId={panoSource?.verifiedPanoId}
                     heading={panoSource?.heading}
                     pitch={panoSource?.pitch}
                     forcedPitch={panoSource?.forcedPitch}
@@ -6246,17 +6294,18 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                             width: "100%",
                             height: "100%",
                             background: 'var(--site-bg) center/cover no-repeat',
-                            opacity: 0.5,
+                            opacity: 0.16,
+                            filter: 'saturate(0.75) blur(3px)',
                         }}
                     />
-                    {/* Dark background behind the semi-transparent image to match home screen look */}
+                    {/* Deep space navy backdrop behind the rotating Earth loader */}
                     <div style={{
                         position: "absolute",
                         top: 0,
                         left: 0,
                         width: "100%",
                         height: "100%",
-                        backgroundColor: "#000",
+                        background: "radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.24) 0%, #07244E 42%, #040B16 84%)",
                         zIndex: -1,
                     }} />
                 </div>
@@ -6457,20 +6506,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     the session, so the purchase lands here on the same tick and
                     the slot unmounts (out of the DOM, not hidden; RAMP reclaims
                     the unit on the next spaAds declare). */}
-                {!adFree && screen === 'home' && onboardingCompleted === true && !inCrazyGames && !inPoki && !inSixX && !process.env.NEXT_PUBLIC_COOLMATH && !process.env.NEXT_PUBLIC_GAMEDISTRIBUTION &&
-                    <HomeBanner width={width} height={height} signedIn={!!session?.token?.secret} />
-                }
-                {/* One continuous multiplayer slot, not a queue copy. This
-                    condition stays true across queue → paired waiting → GameUI,
-                    so React preserves the PlaywireAd instance and its creative;
-                    GameUI deliberately owns Playwire only for non-multiplayer. */}
-                {!adFree && multiplayerPlaywireAdShown && !inCrazyGames && !inPoki && !inSixX && !process.env.NEXT_PUBLIC_COOLMATH && !process.env.NEXT_PUBLIC_GAMEDISTRIBUTION && !process.env.NEXT_PUBLIC_SCHOOLGUESSR &&
-                    <div className={`topAdFixed ${multiplayerTimerShownForAd ? 'moreDown' : ''}`}>
-                        <BannerAd
-                            selectorId="pw-game-ad"
-                            showAdvertisementText={false} screenH={height} types={inGameAdTypes(Math.max(400, width - 450), height)} screenW={Math.max(400, width - 450)} vertThresh={0.3} />
-                    </div>
-                }
+                {/* Website ads disabled for Globia */}
                 {inGameDistribution && screen === 'home' && onboardingCompleted === true && (
                     <HomeBanner width={width} height={height} signedIn={!!session?.token?.secret} gameDistribution />
                 )}
@@ -6540,6 +6576,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                                 friendRequests={multiplayerState?.friendRequestCount || 0}
                                 onOpenProfile={() => { setAccountModalOpen(true); setAccountModalPage("profile"); }}
                                 onOpenElo={() => { setAccountModalOpen(true); setAccountModalPage("elo"); }}
+                                onOpenEdit={() => { setAccountModalOpen(true); setAccountModalPage("edit"); }}
                             />
                         ) : (
                             /* showAccBtn's ?app=true gate, restated: the WebView
@@ -6559,20 +6596,18 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                             )
                         )}
 
-                        {/* The balance, as its own tile rather than a fourth
-                            cell inside the card. It renders nothing unless the
-                            server's kill switch is on and there is a session,
-                            so the column simply closes the gap.
-
-                            HOME ONLY — see hudCornerOnQueue. */}
-                        {hudCornerOnHome && <StampsTile session={session} onOpen={openShopFromHome} />}
-
-                        {/* The running ad-free pass, directly under the card
-                            that sold it. Renders nothing at all unless a pass is
-                            live, which is why it is unconditional here. See
-                            components/ui/adFreeChip.js: buying one used to be
-                            invisible the moment the shop closed. */}
-                        {hudCornerOnHome && <AdFreeChip session={session} />}
+                        {hudCornerOnHome && (
+                            <button
+                                type="button"
+                                className="stampsTile gb-customize-trigger"
+                                onClick={openShopFromHome}
+                                title="Customize"
+                                aria-label="Customize"
+                            >
+                                <FaPalette aria-hidden="true" />
+                                <span>Customize</span>
+                            </button>
+                        )}
 
                         {/* Community Maps LEFT THIS COLUMN — it is a footer
                             button now. It was never account chrome and never a
@@ -6613,6 +6648,20 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 
                 {screen == "home" &&
                     <div className={`home__content g2_modal ${screen !== "home" ? "hidden" : "cshown"} `}>
+                        {showEarthVideo && (
+                            <video
+                                className="gb-earth-video"
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                preload="auto"
+                                poster={asset("/earth-space.webp")}
+                                aria-hidden="true"
+                            >
+                                <source src={asset("/earth-rotating.mp4")} type="video/mp4" />
+                            </video>
+                        )}
                         <div className={`g2_nav_ui ${keepNavWash ? 'g2_keep_wash' : ''} ${navSlideOut ? 'g2_slide_out' : ''} ${onboardingCompleted !== true ? 'hide' : ''}`} >
 
 
@@ -6625,13 +6674,15 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 
 
                                     {onboardingCompleted && (
-
-                                        <>
-                                            <h1 className={`home__title g2_nav_title wg_font ${navSlideOut ? 'g2_slide_out' : ''}`}>WorldGuessr</h1>
-
-                                            {/* <MaintenanceBanner /> */}
-                                        </>
-
+                                        <div className={`gb-deck-head ${navSlideOut ? 'g2_slide_out' : ''}`}>
+                                            <div className="gb-deck-brand">
+                                                <span className="gb-brand-orb" aria-hidden="true" />
+                                                <div className="gb-deck-titles">
+                                                    <h1 className="home__title g2_nav_title wg_font">Globia</h1>
+                                                    <span className="gb-deck-tag">Global Geography Arena</span>
+                                                </div>
+                                            </div>
+                                        </div>
                                     )}
 
 
@@ -6772,66 +6823,16 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 
                         </div>
 
-                        {/* Community banner sits directly above the footer; shown
-                            outside schoolguessr/embed contexts (which hide all social
-                            surfaces, same as the footer's social buttons), and only
-                            when signed in: the forum bridge needs a session token. */}
-                        {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && session?.token?.secret &&
-                            !isApp && !inCoolMathGames && !inGameDistribution && !inPoki && (
-                            <CommunityBanner
-                                visible={screen === "home" && onboardingCompleted === true}
-                                covered={!!(mapsCoverHome || friendsModal || accountModalOpen)}
-                                onVisitForum={openForum}
-                                text={text}
-                            />
-                        )}
-
-                        {/* Footer moved outside of sliding navigation */}
-                        {/* visible drives the entrance ANIMATION (replays on
-                            screen returns — leaving home display:nones the
-                            ancestor, and re-rendering restarts animations).
-                            covered = visibility-hidden under modals: same
-                            screen, so closing a modal must NOT replay. */}
                         <div className={`home__footer ${(screen === "home" && onboardingCompleted === true) ? "visible" : ""} ${(mapsCoverHome || friendsModal || accountModalOpen) ? "covered" : ""}`}>
                             <div className="footer_btns">
-                                {/* EMBED_SOCIAL_LINKS re-opens Discord / YouTube on DuckMath (a Poki
-                                    variant, so inPoki is true there). Leaderboard stays off: it is a
-                                    root-absolute route that 404s on the nested zip path. */}
-                                {!isApp && !inCoolMathGames && !inGameDistribution && ((!inPoki && !inSixX) || EMBED_SOCIAL_LINKS) && (
-                                    <>
-                                        {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && (
-                                            <Link target="_blank" href={"https://discord.gg/ADw47GAyS5"}><button className="g2_hover_effect home__squarebtn gameBtn g2_container discord" aria-label="Discord"><FaDiscord className="home__squarebtnicon" /></button></Link>
-                                        )}
-
-                                        <Link target="_blank" href={"https://www.youtube.com/@worldguessr?sub_confirmation=1"}><button className="g2_hover_effect home__squarebtn gameBtn g2_container youtube" aria-label="Youtube"><FaYoutube className="home__squarebtnicon" /></button></Link>
-                                        {/* The CoolMathGames backlink used to sit here. It moved
-                                            into the settings footer (settingsModal.js) beside
-                                            GitHub / Terms — it is a credit link, not a thing
-                                            players reach for mid-session, and this row is for
-                                            buttons they do. */}
-                                        {!inPoki && !inSixX && (
-                                        <Link href={"/leaderboard" + (inCrazyGames ? "?crazygames" : "")}>
-
-                                            <button className="g2_hover_effect home__squarebtn gameBtn g2_container_full " aria-label={text("leaderboard")}><FaRankingStar className="home__squarebtnicon" /></button></Link>
-                                        )}
-                                    </>
+                                {!isApp && !inCoolMathGames && !inGameDistribution && !inPoki && !inSixX && (
+                                    <Link href={"/leaderboard" + (inCrazyGames ? "?crazygames" : "")}>
+                                        <button className="g2_hover_effect home__squarebtn gb-footer-pill gameBtn g2_container_full " aria-label={text("leaderboard")}><FaRankingStar className="home__squarebtnicon" /><span className="gb-footer-label">{text("leaderboard")}</span></button>
+                                    </Link>
                                 )}
-                                {/* COMMUNITY MAPS, and it is ICON-ONLY HERE ON
-                                    PURPOSE. It used to be a labelled pill under
-                                    the player card; .footer_btns forces
-                                    aspect-ratio: 1/1 on its buttons, so a pill
-                                    with a word in it cannot live in this row
-                                    without fighting the rule that makes the row
-                                    a row. The label survives as the aria-label
-                                    and the tooltip, exactly like every other
-                                    button beside it.
-
-                                    Its own gates, not the social block's: those
-                                    hide for the app and CrazyGames, and the map
-                                    picker is wanted in both. */}
                                 {onboardingCompleted && !inPoki && !inSixX && !process.env.NEXT_PUBLIC_COOLMATH
                                     && !process.env.NEXT_PUBLIC_GAMEDISTRIBUTION && (
-                                    <button className="g2_hover_effect home__squarebtn gameBtn g2_container_full" aria-label={text("communityMaps")} title={text("communityMaps")} onClick={() => setMapModal(true)}><FaMapMarkedAlt className="home__squarebtnicon" /></button>
+                                    <button className="g2_hover_effect home__squarebtn gb-footer-pill gameBtn g2_container_full" aria-label={text("communityMaps")} title={text("communityMaps")} onClick={() => setMapModal(true)}><FaMapMarkedAlt className="home__squarebtnicon" /><span className="gb-footer-label">{text("maps") || "Maps"}</span></button>
                                 )}
 
                                 {/* Portal hub link (DuckMath only; MORE_GAMES_URL is null on every
@@ -6841,9 +6842,13 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                                     <a className="home__squarebtnlink" href={MORE_GAMES_URL} target="_blank" rel="noopener"><button className="g2_hover_effect home__squarebtn home__squarebtn--labeled gameBtn g2_container_full"><IoGameControllerOutline className="home__squarebtnicon" aria-hidden="true" /><span className="home__squarebtnlabel">{text("moreGames")}</span></button></a>
                                 )}
 
-                                <button className="g2_hover_effect home__squarebtn gameBtn g2_container_full " aria-label={text("settings")} onClick={() => setSettingsModal(true)}><FaGear className="home__squarebtnicon" /></button>
+                                <button className="g2_hover_effect home__squarebtn gb-footer-pill gameBtn g2_container_full " aria-label={text("settings")} onClick={() => setSettingsModal(true)}><FaGear className="home__squarebtnicon" /><span className="gb-footer-label">{text("settings")}</span></button>
                             </div>
                         </div>
+
+                        {onboardingCompleted === true && !HIDE_ACCOUNT_UI && !accountModalOpen && !mapsCoverHome && !shopModalOpen && !settingsModal && !loginModalOpen && !friendsModal && !navSlideOut && (
+                            <SocialPanel variant="home" session={session} />
+                        )}
 
                     </div>
                 }
@@ -6983,7 +6988,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                         inCoolMathGames={inCoolMathGames}
                         inGameDistribution={inGameDistribution}
                         miniMapShown={miniMapShown} setMiniMapShown={setMiniMapShown}
-blink={blink} singlePlayerRound={singlePlayerRound} setSinglePlayerRound={setSinglePlayerRound} showDiscordModal={showDiscordModal} setShowDiscordModal={setShowDiscordModal} inCrazyGames={inCrazyGames} options={options} countryStreak={countryStreak} setCountryStreak={setCountryStreak} hintShown={hintShown} setHintShown={setHintShown} pinPoint={pinPoint} setPinPoint={setPinPoint} showAnswer={showAnswer} setShowAnswer={setShowAnswer} loading={loading} setLoading={setLoading} session={session} gameOptionsModalShown={gameOptionsModalShown} setGameOptionsModalShown={setGameOptionsModalShown} mapModal={mapModal} latLong={latLong} loadLocation={loadLocation} gameOptions={gameOptions} setGameOptions={setGameOptions} />
+blink={blink} singlePlayerRound={singlePlayerRound} setSinglePlayerRound={setSinglePlayerRound} showDiscordModal={false} inCrazyGames={inCrazyGames} options={options} countryStreak={countryStreak} setCountryStreak={setCountryStreak} hintShown={hintShown} setHintShown={setHintShown} pinPoint={pinPoint} setPinPoint={setPinPoint} showAnswer={showAnswer} setShowAnswer={setShowAnswer} loading={loading} setLoading={setLoading} session={session} gameOptionsModalShown={gameOptionsModalShown} setGameOptionsModalShown={setGameOptionsModalShown} mapModal={mapModal} latLong={latLong} loadLocation={loadLocation} gameOptions={gameOptions} setGameOptions={setGameOptions} />
                 </div>}
 
                 {screen === "countryGuesser" && <div className="home__singleplayer">
@@ -6992,7 +6997,7 @@ blink={blink} singlePlayerRound={singlePlayerRound} setSinglePlayerRound={setSin
                         inCoolMathGames={inCoolMathGames}
                         inGameDistribution={inGameDistribution}
                         miniMapShown={miniMapShown} setMiniMapShown={setMiniMapShown}
-blink={blink} singlePlayerRound={singlePlayerRound} setSinglePlayerRound={setSinglePlayerRound} showDiscordModal={showDiscordModal} setShowDiscordModal={setShowDiscordModal} inCrazyGames={inCrazyGames} countryGuesserCorrect={countryGuesserCorrect} setCountryGuesserCorrect={setCountryGuesserCorrect} showCountryButtons={showCountryButtons && cgIntro !== 'shown'} setShowCountryButtons={setShowCountryButtons} otherOptions={otherOptions} countryGuesser={true} countryGuessrMode={countryGuessrMode} options={options} countryStreak={countryStreak} setCountryStreak={setCountryStreak} hintShown={hintShown} setHintShown={setHintShown} pinPoint={pinPoint} setPinPoint={setPinPoint} showAnswer={showAnswer} setShowAnswer={setShowAnswer} loading={loading} setLoading={setLoading} session={session} gameOptionsModalShown={gameOptionsModalShown} setGameOptionsModalShown={setGameOptionsModalShown} mapModal={mapModal} latLong={latLong} loadLocation={loadLocation} gameOptions={modeGameOptions} setGameOptions={setGameOptions} />
+blink={blink} singlePlayerRound={singlePlayerRound} setSinglePlayerRound={setSinglePlayerRound} showDiscordModal={false} inCrazyGames={inCrazyGames} countryGuesserCorrect={countryGuesserCorrect} setCountryGuesserCorrect={setCountryGuesserCorrect} showCountryButtons={showCountryButtons && cgIntro !== 'shown'} setShowCountryButtons={setShowCountryButtons} otherOptions={otherOptions} countryGuesser={true} countryGuessrMode={countryGuessrMode} options={options} countryStreak={countryStreak} setCountryStreak={setCountryStreak} hintShown={hintShown} setHintShown={setHintShown} pinPoint={pinPoint} setPinPoint={setPinPoint} showAnswer={showAnswer} setShowAnswer={setShowAnswer} loading={loading} setLoading={setLoading} session={session} gameOptionsModalShown={gameOptionsModalShown} setGameOptionsModalShown={setGameOptionsModalShown} mapModal={mapModal} latLong={latLong} loadLocation={loadLocation} gameOptions={modeGameOptions} setGameOptions={setGameOptions} />
                 </div>}
 
                 {/* Mounts under the welcome overlay right away: the round-1
@@ -7157,23 +7162,6 @@ document.addEventListener(
   { passive: false }
 );
             window.gameOpen = Date.now();
-
-
-  	window.aiptag = window.aiptag || {cmd: []};
-	aiptag.cmd.display = aiptag.cmd.display || [];
-
-	//CMP tool settings
-	aiptag.cmp = {
-		show: true,
-		position: "centered",  //centered, bottom
-		button: true,
-		buttonText: "Privacy settings",
-		buttonPosition: "bottom-left" //bottom-left, bottom-right, bottom-center, top-left, top-right
-	}
-   window.adsbygoogle = window.adsbygoogle || [];
-  window.adBreak = adConfig = function(o) {adsbygoogle.push(o);}
-   adConfig({preloadAdBreaks: 'on'});
-
   `}
                 </Script>
 
@@ -7186,6 +7174,6 @@ document.addEventListener(
             {showAboutPanel && (
                 <AboutPanel content={aboutContent} open={aboutOpen} onClose={() => setAboutOpen(false)} text={text} />
             )}
-        </>
+        </VoiceProvider>
     )
 }

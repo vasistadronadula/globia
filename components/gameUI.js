@@ -1035,9 +1035,7 @@ export default function GameUI({ inCoolMathGames, inGameDistribution, miniMapSho
   const playwireAdScreenW = Math.max(400, width-450);
   const playwireAdTypes = inGameAdTypes(playwireAdScreenW, height);
   const [bannerWidth, bannerHeight] = playwireAdTypes[0];
-  const canShowPlaywire = !multiplayerState && !adFree && !singlePlayerRound?.done
-    && !inCrazyGames && !inCoolMathGames && !inGameDistribution
-    && !process.env.NEXT_PUBLIC_POKI && !process.env.NEXT_PUBLIC_6X && !process.env.NEXT_PUBLIC_SCHOOLGUESSR;
+  const canShowPlaywire = false;
   const tutorialSlotEligible = canShowPlaywire && onboardingActive && !welcomeOverlayShown
     && width >= bannerWidth + 450 && height * 0.3 >= bannerHeight
     && (onboarding.round > 1 || (!loading && !!latLong?.country));

@@ -7,6 +7,7 @@ export default function Banned() {
     return (
         <>
         <Head>
+            <title>{`${text("accountSuspended") || "Account Suspended"} - Globia`}</title>
             {/* BOTH background layers. The site background is painted by body::before at
                 rest and by html::before during a crossfade (see the contract in
                 lib/siteBackground.js), so a page opting out has to say so twice. */}
@@ -21,7 +22,7 @@ export default function Banned() {
             padding: '20px',
             background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
             color: 'white',
-            fontFamily: '"Lexend", "Lexend Fallback", sans-serif',
+            fontFamily: '"Exo 2", "Chakra Petch", sans-serif',
             textAlign: 'center'
         }}>
             <h1 style={{ color: '#f44336', fontSize: 'clamp(28px, 6vw, 48px)', marginBottom: '20px' }}>

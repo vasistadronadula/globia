@@ -14,7 +14,7 @@ const PrivacyPolicy = () => {
 
       <h2>Introduction</h2>
       <p>
-        Welcome to WorldGuessr, a free web game. Your privacy is important to us, and this
+        Welcome to Globia, a free web game. Your privacy is important to us, and this
         Privacy Policy explains how we collect, use, and protect your personal information
         when you use our website and services.
       </p>
@@ -39,7 +39,7 @@ const PrivacyPolicy = () => {
       </p>
       <ul>
         <li>Authenticate users and save game progress.</li>
-        <li>Analyze website usage to improve WorldGuessr.</li>
+        <li>Analyze website usage to improve Globia.</li>
         <li>Show non-intrusive ads via our partners.</li>
       </ul>
 

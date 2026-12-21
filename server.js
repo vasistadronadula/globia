@@ -42,8 +42,8 @@ safeInterval('memLog', 10000, () => {
   console.log(`[MEM] heap=${heapMb}MB (${sign}${delta}) rss=${rssMb}MB ext=${extMb}MB buf=${bufMb}MB`);
 });
 
-import mongoose from 'mongoose';
-import cachegoose from 'recachegoose';
+import mongoose from './serverUtils/neonAdapter.js';
+import { cachegoose } from './serverUtils/neonAdapter.js';
 import { registerStat as __registerCacheStat } from './serverUtils/statRegistry.js';
 
 cachegoose(mongoose, {
@@ -182,15 +182,15 @@ function loadFolder(folder, subdir = '') {
 
 let dbEnabled = true;
 
-if (!process.env.MONGODB) {
-  console.log("[MISSING-ENV WARN] MONGODB env variable not set".yellow);
+if (!process.env.DATABASE_URL) {
+  console.log("[MISSING-ENV WARN] DATABASE_URL env variable not set".yellow);
   dbEnabled = false;
 } else {
-  // Connect to MongoDB
+  // Connect to Neon Lakebase Postgres
   if (mongoose.connection.readyState !== 1) {
     try {
-      await mongoose.connect(process.env.MONGODB);
-      console.log('[INFO] Database Connected');
+      await mongoose.connect(process.env.DATABASE_URL);
+      console.log('[INFO] Neon Postgres Database Connected');
     } catch (error) {
       console.error('[ERROR] Database connection failed!'.red, error.message);
       console.log(error);
@@ -262,7 +262,7 @@ safeInterval('recentPlays', 60000, updateRecentPlays);
 
 
   app.get('/', (req, res) => {
-    res.status(200).send('WorldGuessr API - by Gautam');
+    res.status(200).send('Globia API');
   });
 
 // Current sizes of every in-memory collection that registered itself, plus

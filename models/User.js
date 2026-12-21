@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 // Re-exported so the many callers that already import User do not each need a
 // second import for the one constant they use beside it. The definition and the
 // reasoning live in components/utils/ratingFlags.js.

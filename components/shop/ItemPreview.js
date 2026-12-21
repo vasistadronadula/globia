@@ -65,7 +65,7 @@ import { STOCK_PIN_KEY } from './markerPins';
  * ======================================================================== */
 
 /** Signed-out visitors still get to see the glow on something name-shaped. */
-const SAMPLE_NAME = 'WorldGuessr';
+const SAMPLE_NAME = 'Globia';
 
 /**
  * Previews that cost real work on mount, and therefore wait until they are
@@ -129,17 +129,16 @@ function GlowPreview({ sku, username }) {
 }
 
 function BackgroundPreview({ item }) {
-  // Exactly one image, always: the baseline card shows the stock background
-  // pages/_document.js bakes in (see lib/siteBackground.js), every other card
-  // shows its own. The multi-image mosaic branch here went with the bundles.
-  const path = item.isDefault ? DEFAULT_BACKGROUND_PATH : item.path;
+  const raw = item.isDefault ? DEFAULT_BACKGROUND_PATH : (item.url || item.path);
 
-  if (!path) return <div className="shopPrev shopPrev--empty" />;
+  if (!raw) return <div className="shopPrev shopPrev--empty" />;
+
+  const src = raw.startsWith('data:') || /^https?:\/\//i.test(raw) ? raw : asset(raw);
 
   return (
     <div className="shopPrev shopPrev--bg">
       <img
-        src={asset(path)}
+        src={src}
         alt=""
         loading="lazy"
         decoding="async"

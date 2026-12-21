@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 /**
  * NameChangeRequest - Queue for users who need to change their username

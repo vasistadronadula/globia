@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 /**
  * BannedIdentity — blocklist of identifiers (email / Apple ID) belonging to

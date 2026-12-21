@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // One monthly payout to one mod. The amount is fixed at creation (the sum of
 // frozen weeks, plus any carry from months under the minimum) and is never

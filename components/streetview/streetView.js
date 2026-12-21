@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { blinkEase, BLINK_BLUR_MS, BLINK_SHORT_BLUR_MS, BLINK_UNBLUR_MS, BLINK_SHORT_UNBLUR_MS, BLINK_COVER_MS } from "@/shared/game/blink";
+import { verifyOutdoorPanorama } from "@/lib/verifyStreetView";
 
 const StreetView = ({
   nm = false,
@@ -8,6 +9,7 @@ const StreetView = ({
   lat,
   long,
   panoId,
+  verifiedPanoId,
   heading,
   pitch,
   // Location pitch is off (below); a hand-placed round opts in with this.
@@ -39,7 +41,10 @@ const StreetView = ({
   // Flipped to force a real reload of an unchanged location (see buildSrc).
   const reloadFlipRef = useRef(false);
 
-  const buildSrc = () => {
+  const buildSrc = (override = null) => {
+    const useLat = override?.lat ?? lat;
+    const useLong = override?.long ?? long;
+    const usePano = override?.verifiedPanoId ?? verifiedPanoId;
     const headingParam = (heading !== null && heading !== undefined) ? `&heading=${heading}` : '';
     const pitchParam = (forcedPitch !== null && forcedPitch !== undefined) ? `&pitch=${forcedPitch}`
       : (false && pitch !== null && pitch !== undefined) ? `&pitch=${pitch}` : '';
@@ -53,45 +58,61 @@ const StreetView = ({
     // parameters instead: a different URL to the browser, the same request to
     // Google (the Embed API rejects parameters it does not know).
     const fixed = reloadFlipRef.current ? '&language=en&fov=100' : '&fov=100&language=en';
-    return `https://www.google.com/maps/embed/v1/streetview?location=${lat},${long}&key=AIzaSyA_t5gb2Mn37dZjhsaJ4F-OPp1PWDxqZyI${fixed}${headingParam}${pitchParam}${roadLabelsHash}`;
+    const panoParam = usePano ? `&pano=${encodeURIComponent(usePano)}` : '';
+    const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+    return `https://www.google.com/maps/embed/v1/streetview?location=${useLat},${useLong}${panoParam}&key=${encodeURIComponent(mapsKey)}${fixed}${headingParam}${pitchParam}${roadLabelsHash}`;
   };
   // The src for a real reload: never the frame's current URL.
-  const reloadSrc = () => {
+  const reloadSrc = (override = null) => {
     const cur = (iframeRef.current?.getAttribute('src') || '').split('#')[0];
-    if (buildSrc().split('#')[0] === cur) reloadFlipRef.current = !reloadFlipRef.current;
-    return buildSrc();
+    if (buildSrc(override).split('#')[0] === cur) reloadFlipRef.current = !reloadFlipRef.current;
+    return buildSrc(override);
   };
 
   // Update iframe src when location or refreshKey changes
   // DON'T reset hasLoaded - keep showing old content until new loads
   useEffect(() => {
-    if (iframeRef.current && (lat && long || panoId)) {
-      const locationKey = `${lat}-${long}-${panoId}`;
+    let cancelled = false;
+    if (iframeRef.current && (lat && long || panoId || verifiedPanoId)) {
+      const locationKey = `${lat}-${long}-${verifiedPanoId || panoId}`;
       const locationChanged = prevLocationRef.current !== null && prevLocationRef.current !== locationKey;
       const refreshKeyChanged = prevRefreshKeyRef.current !== refreshKey;
       const roadLabelsChanged = prevRoadLabelsRef.current !== showRoadLabels;
-      // A src-less element means the iframe was recreated while the location
-      // refs survived (lat/long blipped null — the null render below tears
-      // the DOM down but not this component instance — then the SAME
-      // location came back, so the key comparison alone would skip). An
-      // unset src is never valid: it reads back as "" and any reassignment
-      // navigates the frame to the site itself (same-origin self-embed →
-      // duplicate WS → 'uac' kick).
       const srcMissing = !iframeRef.current.getAttribute('src');
 
-      // Update if location changed, refreshKey changed, road labels toggled, or first time
       if (locationChanged || refreshKeyChanged || roadLabelsChanged || !prevLocationRef.current || srcMissing) {
         window.googleMapsIframeStartTime = performance.now();
-        // A label toggle alone only swaps the hash (the extension flips the
-        // labels on the live panorama); everything else must load.
         const labelsOnly = roadLabelsChanged && !locationChanged && !refreshKeyChanged && prevLocationRef.current && !srcMissing;
-        iframeRef.current.src = labelsOnly ? buildSrc() : reloadSrc();
+        if (labelsOnly) {
+          iframeRef.current.src = buildSrc();
+        } else if (verifiedPanoId || !(lat && long)) {
+          iframeRef.current.src = reloadSrc();
+        } else {
+          // Verify/resolve an outdoor pano before navigating so dead or dark indoor photospheres never load
+          verifyOutdoorPanorama({ lat, long }, { radius: 250, requireOfficial: false })
+            .then((resolved) => {
+              if (cancelled || !iframeRef.current) return;
+              if (resolved?.verifiedPanoId) {
+                iframeRef.current.src = reloadSrc({
+                  lat: resolved.lat ?? lat,
+                  long: resolved.long ?? long,
+                  verifiedPanoId: resolved.verifiedPanoId,
+                });
+              } else {
+                iframeRef.current.src = reloadSrc();
+              }
+            })
+            .catch(() => {
+              if (!cancelled && iframeRef.current) iframeRef.current.src = reloadSrc();
+            });
+        }
       }
       prevLocationRef.current = locationKey;
       prevRefreshKeyRef.current = refreshKey;
       prevRoadLabelsRef.current = showRoadLabels;
     }
-  }, [lat, long, panoId, heading, pitch, forcedPitch, refreshKey, showRoadLabels]);
+    return () => { cancelled = true; };
+  }, [lat, long, panoId, verifiedPanoId, heading, pitch, forcedPitch, refreshKey, showRoadLabels]);
 
   // Reload location logic. NEVER self-assign an empty src: iframe.src reads
   // back "" when unset, and assigning "" resolves against the page's base
@@ -138,7 +159,7 @@ const StreetView = ({
         transform: "translateY(-80px)",
         pointerEvents: blink && blurred ? "none" : undefined,
         border: "none",
-        backgroundColor: "#1a1a2e", // Dark background to prevent white flash during loading
+        backgroundColor: "#040B16", // Dark space backdrop while tiles initialize
       }}
       id="streetview"
       title="Street View"

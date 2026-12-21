@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // A staff member's Discord account, to match appeal credits from the Discord
 // bot. Payouts go to the email on their User account. Kept out of User so the

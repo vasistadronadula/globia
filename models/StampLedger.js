@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Append-only audit trail for every stamp (soft currency) movement — earn,
 // spend, refund, admin grant. This is the SOURCE OF TRUTH for where currency

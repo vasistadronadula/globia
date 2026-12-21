@@ -12,39 +12,28 @@
   min-height: 100vh;
   width: 100%;
   max-width: 100vw;
-  background-color: #000000;
+  background-color: #020817;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   position: relative;
-  /* z-index: 0 (not auto) so this element is a stacking context. Without it the
-     z-index:-1 ::before below escapes to the root stacking context and paints
-     *under* this element's black background — a solid black page. It also keeps
-     the shell painting above the global body::before street layer, which is
-     where the old element-background sat. */
   z-index: 0;
   overflow-x: hidden;
   overflow-y: auto !important;
-  /* Belt-and-braces with the html rule injected by the page: if this shell
-     ever becomes the scroller, its scrollbar reserves a stable lane too. */
   scrollbar-gutter: stable;
   box-sizing: border-box;
-  font-family: "Rubik", "Rubik Fallback", sans-serif;
+  font-family: "Exo 2", "Chakra Petch", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .container::before {
   content: '';
   position: fixed;
   inset: 0;
-  /* Same tint recipe as the duel end-screen exit mask (globals.scss
-     .duel-end-exit-mask) — the old 0.9-black/navy gradient read as a
-     different, much darker site than the home screen over the same artwork. */
-  background: linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.78) 0%,
-    rgba(0, 30, 15, 0.58) 100%
-  ),
-  var(--site-bg);
+  background:
+    radial-gradient(ellipse 80% 55% at 18% 18%, rgba(37, 99, 235, 0.22), transparent 56%),
+    radial-gradient(ellipse 70% 50% at 82% 76%, rgba(147, 197, 253, 0.14), transparent 54%),
+    linear-gradient(0deg, rgba(2, 8, 23, 0.72) 0%, rgba(7, 21, 47, 0.52) 100%),
+    var(--site-bg);
   background-size: cover;
   background-position: center;
   pointer-events: none;
@@ -53,10 +42,10 @@
 
 .main {
   flex: 1;
-  max-width: 800px;
+  max-width: 780px;
   width: 100%;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 14px 16px;
   position: relative;
   z-index: 1;
   overflow-x: hidden;
@@ -64,7 +53,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 0;
 }
 
 /* Sticky header.
@@ -76,33 +65,27 @@
    `transition: all` was also dead — nothing on this element ever transitions. */
 .branding {
   text-align: center;
-  margin-bottom: 12px;
-  padding: 18px 24px;
-  /* App-family green (same hue direction as the shell tint and the map
-     modal's sticky header), several stops lighter than the old navy slab.
-     Kept mostly opaque for legibility — this is sticky, rows scroll under. */
+  margin-bottom: 10px;
+  padding: 12px 16px;
   background:
-    linear-gradient(180deg, rgba(17, 33, 23, 0.90) 0%, rgba(10, 21, 14, 0.88) 100%),
-    linear-gradient(135deg, rgba(76, 175, 80, 0.10) 0%, rgba(0, 0, 0, 0) 60%);
+    linear-gradient(148deg, rgba(16, 42, 92, 0.78) 0%, rgba(7, 21, 47, 0.92) 100%);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.48);
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 18px 46px rgba(2, 8, 23, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
   box-sizing: border-box;
   position: sticky;
-  top: 0;
+  top: 10px;
   z-index: 10;
 }
 
 .titleRow {
-  /* The heading sits in the middle column, the info icon in the right one,
-     so the heading stays centered and never moves when the icon comes and
-     goes. On a narrow screen the heading takes the room before it wraps. */
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .titleRow h1 {
@@ -111,29 +94,31 @@
 
 .branding h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  background: linear-gradient(135deg, #4CAF50, #45a049);
+  font-family: "Chakra Petch", "Exo 2", sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  background: linear-gradient(180deg, #ffffff 25%, #dbeafe 72%, #93c5fd 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  text-shadow: none;
+  filter: drop-shadow(0 4px 18px rgba(37, 99, 235, 0.45));
   font-weight: 700;
   word-wrap: break-word;
 }
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, 270px) minmax(0, 232px) 64px;
+  grid-template-columns: minmax(0, 238px) minmax(0, 206px) 56px;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .modeControls,
 .boardControls,
 .countryButton {
   box-sizing: border-box;
-  height: 44px;
-  border-radius: 24px;
+  height: 36px;
+  border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);
 }
@@ -154,22 +139,22 @@
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / 3);
   border-radius: 20px;
-  background: linear-gradient(135deg, #FFD700, #FFA500);
-  box-shadow: 0 3px 12px rgba(255, 215, 0, 0.3);
+  background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+  box-shadow: 0 6px 18px rgba(2, 8, 23, 0.4), inset 0 1px 0 #ffffff;
   transform: translateX(calc(var(--index) * 100%));
   transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .boardControls::before {
   width: calc((100% - 6px) / 2);
-  background: rgba(255, 215, 0, 0.18);
-  box-shadow: none;
+  background: rgba(37, 99, 235, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44);
 }
 
 .controls button {
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.78);
-  font: 500 14px Lexend, sans-serif;
+  color: rgba(235, 248, 255, 0.86);
+  font: 600 14px "Chakra Petch", "Exo 2", sans-serif;
   transition: color 160ms ease, background 160ms ease, transform 140ms ease;
 }
 
@@ -184,14 +169,14 @@
 }
 
 .modeControls button {
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .controls button:hover { color: white; }
 .controls button:active { transform: scale(0.96); }
-.modeControls button[aria-pressed="true"] { color: #091408; }
-.boardControls button[aria-pressed="true"] { color: #FFD700; }
+.modeControls button[aria-pressed="true"] { color: #041029; }
+.boardControls button[aria-pressed="true"] { color: #FFFFFF; }
 
 .boardControls span,
 .flagIcon {
@@ -204,18 +189,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.18), rgba(14, 165, 233, 0.24), rgba(7, 36, 78, 0.44));
   color: white;
   padding: 12px 24px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 25px;
+  border: 1px solid rgba(148, 227, 255, 0.4);
+  border-top-color: rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+  backdrop-filter: blur(22px) saturate(200%);
   text-decoration: none;
-  font-family: "Rubik", "Rubik Fallback", sans-serif;
+  box-shadow: 0 12px 28px rgba(2, 8, 20, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+  font-family: "Chakra Petch", "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .backButton:hover {
@@ -269,34 +256,30 @@
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  border-top: 3px solid #4CAF50;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid #FFFFFF;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
-/* Was backdrop-filter: blur(20px) wrapping the entire 100-row scrolling list —
-   the blur had to re-sample that whole region on every scroll and on every row
-   hover. Gradient + inset highlight instead. */
 .leaderboardContainer {
-  flex: 1;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(180deg, rgba(12, 16, 34, 0.82) 0%, rgba(6, 9, 20, 0.86) 100%),
-    linear-gradient(135deg, rgba(76, 175, 80, 0.08) 0%, rgba(0, 0, 0, 0) 60%);
+    linear-gradient(152deg, rgba(16, 42, 92, 0.64) 0%, rgba(7, 21, 47, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.44);
   border-radius: 20px;
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 20px 50px rgba(2, 8, 23, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
   overflow: hidden;
   animation: slideIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  margin-bottom: 2rem;
+  margin-bottom: 14px;
   position: relative;
 }
 
-/* While the other list (with or without inactive players) loads, the board
-   stays up, dimmed, under a running bar. */
 .leaderboardContainer::before {
   content: '';
   position: absolute;
@@ -306,7 +289,7 @@
   width: 40%;
   height: 3px;
   border-radius: 0 3px 3px 0;
-  background: linear-gradient(90deg, transparent, #4CAF50);
+  background: linear-gradient(90deg, transparent, #93C5FD, #FFFFFF);
   opacity: 0;
   transition: opacity 200ms ease;
   pointer-events: none;
@@ -339,9 +322,9 @@
   width: min(370px, 90vw);
   box-sizing: border-box;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
-  background: #102319;
+  background: #07152F;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   color: white;
   font-size: 16px;
@@ -430,7 +413,7 @@
   border: 0;
   background: transparent;
   color: rgba(255, 255, 255, 0.8);
-  font: 500 15px Lexend, sans-serif;
+  font: 600 15px "Chakra Petch", "Exo 2", sans-serif;
   cursor: pointer;
   transition: color 160ms ease, transform 160ms ease;
 }
@@ -453,8 +436,8 @@
 }
 
 .countryButtonOn {
-  background: rgba(76, 175, 80, 0.15);
-  border-color: rgba(76, 175, 80, 0.6);
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.42), rgba(147, 197, 253, 0.24));
+  border-color: #FFFFFF;
   color: white;
 }
 
@@ -500,7 +483,7 @@
 }
 
 .countrySearch:focus {
-  border-color: #4CAF50;
+  border-color: #FFFFFF;
 }
 
 .countryList {
@@ -532,7 +515,7 @@
 
 .countryOptionOn,
 .countryOptionOn:hover {
-  background: rgba(76, 175, 80, 0.22);
+  background: rgba(37, 99, 235, 0.38);
 }
 
 .countryGlobe {
@@ -542,8 +525,8 @@
 
 /* Heads the duo list, below the Your duos card. */
 .sectionLabel {
-  margin: 0.375rem 0.5rem 0.75rem;
-  font-size: 1.0625rem;
+  margin: 0.25rem 0.5rem 0.4rem;
+  font-size: 0.94rem;
   font-weight: 700;
   text-align: center;
   color: white;
@@ -551,9 +534,10 @@
 
 .emptyBoard {
   margin: 0;
-  padding: 2rem 1rem;
+  padding: 1.25rem 1rem;
+  font-size: 0.88rem;
   text-align: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(219, 234, 254, 0.68);
 }
 
 .duoNames {
@@ -590,20 +574,19 @@
 
 /* A duo the viewer is part of (doubled class: .leaderboardItem comes later). */
 .leaderboardItem.mineRow {
-  background: rgba(76, 175, 80, 0.12);
-  border-color: rgba(76, 175, 80, 0.55);
+  background: rgba(37, 99, 235, 0.24);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
 .myRankCard {
-  background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(69, 160, 73, 0.2));
-  padding: 1.5rem;
-  margin: 1rem;
-  margin-bottom: 0;
-  border-radius: 15px;
-  border: 2px solid rgba(76, 175, 80, 0.3);
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.34), rgba(11, 34, 73, 0.86));
+  padding: 12px 16px;
+  margin: 12px 12px 0;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 12px;
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
@@ -676,7 +659,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.78);
-  font: 500 12px Lexend, sans-serif;
+  font: 500 12px "Exo 2", "Chakra Petch", sans-serif;
   white-space: nowrap;
 }
 
@@ -686,54 +669,54 @@
 }
 
 .rankBadge {
-  background: rgba(76, 175, 80, 0.8);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
+  background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+  color: #041029;
+  padding: 6px 13px;
+  border-radius: 999px;
   font-weight: 700;
-  font-size: 1.1rem;
-  min-width: 60px;
+  font-size: 0.96rem;
+  min-width: 48px;
   text-align: center;
-  box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+  box-shadow: 0 6px 18px rgba(2, 8, 23, 0.4), inset 0 1px 0 #ffffff;
 }
 
 .playerInfo {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 2px;
 }
 
 .playerName {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.02rem;
+  font-weight: 700;
   color: white;
 }
 
 .playerScore {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  color: #4CAF50;
+  color: #FFFFFF;
 }
 
 .scoreType {
-  font-size: 0.9rem;
-  opacity: 0.8;
-  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.82;
+  margin-left: 0.4rem;
 }
 
 .myRankLabel {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.78rem;
+  color: #93C5FD;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-weight: 700;
 }
 
 .leaderboardList {
   flex: 1;
   overflow-y: auto !important;
-  padding: 1rem;
+  padding: 10px 12px;
   min-height: 0;
 }
 
@@ -758,10 +741,10 @@
 .leaderboardItem {
   display: flex;
   align-items: center;
-  padding: 1rem 1.5rem;
-  margin-bottom: 0.5rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 15px;
+  padding: 9px 14px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
   /* Was `transition: all` on every one of 100 rows, which makes the style
      system diff every animatable property per row on each recalc. Only these
      four actually change on :hover. */
@@ -901,7 +884,7 @@
   padding: 4px 0;
   background: none;
   border: none;
-  color: #4CAF50;
+  color: #93C5FD;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -929,7 +912,7 @@
 }
 
 .username:hover {
-  color: #4CAF50;
+  color: #93C5FD;
   text-decoration: underline;
 }
 
@@ -943,7 +926,7 @@
 .score {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #4CAF50;
+  color: #FFFFFF;
 }
 
 .scoreLabel {

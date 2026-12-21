@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 import { STARTING_ELO } from '../components/utils/ratingFlags.js';
 
 const userStatsSchema = new mongoose.Schema({

@@ -11,8 +11,8 @@ server is overloaded.
 // an unpopulated process.env.
 import 'dotenv/config';
 
-import mongoose from 'mongoose';
-import cachegoose from 'recachegoose';
+import mongoose from './serverUtils/neonAdapter.js';
+import { cachegoose } from './serverUtils/neonAdapter.js';
 
 cachegoose(mongoose, {
   engine: 'memory',
@@ -79,12 +79,12 @@ app.use((req, res, next) => {
   next();
 });
 
-if (!process.env.MONGODB) {
-  console.log('[MISSING-ENV WARN] MONGODB env variable not set — auth server requires it'.yellow);
+if (!process.env.DATABASE_URL) {
+  console.log('[MISSING-ENV WARN] DATABASE_URL env variable not set — auth server requires it'.yellow);
 } else if (mongoose.connection.readyState !== 1) {
   try {
-    await mongoose.connect(process.env.MONGODB);
-    console.log('[INFO] Database Connected');
+    await mongoose.connect(process.env.DATABASE_URL);
+    console.log('[INFO] Neon Postgres Database Connected');
   } catch (error) {
     console.error('[ERROR] Database connection failed!'.red, error.message);
   }

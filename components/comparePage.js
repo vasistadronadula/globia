@@ -73,7 +73,7 @@ export default function ComparePage({ data, others }) {
   const mapCount = useMapCount();
   const maps = formatMapCount(mapCount, "en-US", "tens of thousands of");
   const url = `${SITE_URL}/compare-to-${data.slug}`;
-  const title = `WorldGuessr vs ${data.name}`;
+  const title = `Globia vs ${data.name}`;
   const description = fill(data.description, maps);
   const year = data.verifiedOn.slice(0, 4);
 
@@ -87,10 +87,10 @@ export default function ComparePage({ data, others }) {
       inLanguage: "en",
       dateModified: data.verifiedOn,
       image: data.hero ? [].concat(data.hero).map((f) => `${SITE_URL}${f.src}`) : undefined,
-      author: { "@type": "Organization", name: "WorldGuessr", url: SITE_URL },
-      publisher: { "@type": "Organization", name: "WorldGuessr", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/worldguessr_square_1200.png` } },
+      author: { "@type": "Organization", name: "Globia", url: SITE_URL },
+      publisher: { "@type": "Organization", name: "Globia", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/worldguessr_square_1200.png` } },
       about: [
-        { "@type": "VideoGame", name: "WorldGuessr", url: SITE_URL },
+        { "@type": "VideoGame", name: "Globia", url: SITE_URL },
         { "@type": "VideoGame", name: data.name },
       ],
     },
@@ -134,7 +134,7 @@ export default function ComparePage({ data, others }) {
           <div className="aboutPage__tableWrap">
             <table className="aboutPage__table">
               <thead>
-                <tr><th></th><th>WorldGuessr</th><th>{data.name}</th></tr>
+                <tr><th></th><th>Globia</th><th>{data.name}</th></tr>
               </thead>
               <tbody>
                 {/* Fourth element = who wins the row ("wg" | "them"); the
@@ -171,12 +171,12 @@ export default function ComparePage({ data, others }) {
           {/* Author note sits at the end, after the reader has seen the
               evidence, not as a warning label at the top. */}
           <p className="aboutPage__note">
-            This comparison was written by the WorldGuessr team as an unbiased review. Every fact about {data.name} was checked on {data.name}&apos;s own site on {data.verifiedOn}, as a visitor with no account, and the screenshots are from that visit. Prices and limits change; if something here is out of date, tell us on Discord.
+            This comparison was written by the Globia team as an unbiased review. Every fact about {data.name} was checked on {data.name}&apos;s own site on {data.verifiedOn}, as a visitor with no account, and the screenshots are from that visit. Prices and limits change; if something here is out of date, tell us on Discord.
           </p>
 
           <p className="aboutPage__links aboutPage__footerLinks">
-            <a href="/">Play WorldGuessr</a>
-            <a href="/about">About WorldGuessr</a>
+            <a href="/">Play Globia</a>
+            <a href="/about">About Globia</a>
             {others.map((o) => <a key={o.slug} href={`/compare-to-${o.slug}`}>vs {o.name}</a>)}
           </p>
         </article>

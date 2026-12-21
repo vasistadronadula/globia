@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const memsaveSchema = new mongoose.Schema({
   created_at: {

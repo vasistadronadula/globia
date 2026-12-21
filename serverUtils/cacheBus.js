@@ -1,4 +1,4 @@
-import cachegoose from 'recachegoose';
+import { cachegoose } from './neonAdapter.js';
 
 // Comma-separated list of peer ports (on localhost) to notify on cache clear.
 // Defaults to "3001,3004" so a shared .env between the API and auth processes

@@ -100,8 +100,10 @@ interface WebViewSourceState {
   html: string;
 }
 
-// Google Maps API key - same as web version
-const GOOGLE_MAPS_API_KEY = 'AIzaSyA_t5gb2Mn37dZjhsaJ4F-OPp1PWDxqZyI';
+// Google Maps API key (set EXPO_PUBLIC_GOOGLE_MAPS_API_KEY in .env)
+const GOOGLE_MAPS_API_KEY = encodeURIComponent(
+  (typeof process !== 'undefined' && process?.env?.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY) || '',
+);
 
 // The wrapper document is loaded with a google.com base URL so the street view
 // iframe below is SAME-origin with its parent. WebKit halves rendering updates /

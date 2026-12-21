@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // ONE ROW PER SKU: how many times it has been bought. It feeds exactly one
 // thing — the "1.2K bought" line under a shop card — and is never read to decide

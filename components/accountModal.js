@@ -1,6 +1,7 @@
 import { Modal } from "react-responsive-modal";
 import { useEffect, useRef, useState } from "react";
 import AccountView from "./accountView";
+import EditProfileView from "./EditProfileView";
 import { clearProgressionCache } from "./utils/progressionCache";
 import EloView from "./eloView";
 import GameHistory from "./gameHistory";
@@ -14,7 +15,6 @@ import { FaLink, FaCheck } from "react-icons/fa";
 import CountryFlag from './utils/countryFlag';
 import { navigate } from '@/lib/basePath';
 import useStampShop from '@/components/shop/useStampShop';
-import StampsWallet from '@/components/shop/StampsWallet';
 import { nameGlowProps } from './utils/usernameWithFlag';
 
 export default function AccountModal({ session, setSession, shown, setAccountModalOpen, eloData, inCrazyGames, friendModal, accountModalPage, setAccountModalPage, ws, sendInvite, canSendInvite, options, onOpenShop, friendRequestCount = 0 }) {
@@ -109,9 +109,10 @@ export default function AccountModal({ session, setSession, shown, setAccountMod
 
     if (!eloData) return null;
 
-    const dashboard = accountModalPage === "profile" || accountModalPage === "elo";
+    const dashboard = accountModalPage === "profile" || accountModalPage === "elo" || accountModalPage === "edit";
     const navigationItems = [
         { key: "profile", label: text("profile"), icon: "👤" },
+        { key: "edit", label: "Edit Profile", icon: "✏️" },
         { key: "history", label: text("history"), icon: "📜" },
         { key: "elo", label: text("ELO"), icon: "🏆" },
         { key: "list", label: text("friendsText"), icon: "👥", badge: friendRequestCount },
@@ -121,6 +122,19 @@ export default function AccountModal({ session, setSession, shown, setAccountMod
 
     const renderContent = () => {
         switch (accountModalPage) {
+            case "edit":
+                return (
+                    <EditProfileView
+                        accountData={accountData}
+                        setAccountData={setAccountData}
+                        eloData={eloData}
+                        session={session}
+                        setSession={setSession}
+                        ws={ws}
+                        onOpenShop={onOpenShop}
+                        onDone={() => setAccountModalPage("profile")}
+                    />
+                );
             case "profile":
                 return (
                     <div className="profile-content">
@@ -131,6 +145,7 @@ export default function AccountModal({ session, setSession, shown, setAccountMod
                             session={session}
                             setSession={setSession}
                             ws={ws}
+                            onEditProfile={() => setAccountModalPage("edit")}
                         />
 
                         {!inCrazyGames && (
@@ -297,7 +312,7 @@ export default function AccountModal({ session, setSession, shown, setAccountMod
                                                     borderRadius: '6px',
                                                     padding: '6px 10px',
                                                     cursor: 'pointer',
-                                                    color: copiedLink ? '#4ade80' : 'rgba(255,255,255,0.7)',
+                                                    color: copiedLink ? '#93C5FD' : 'rgba(255,255,255,0.7)',
                                                     fontSize: '0.8rem',
                                                     transition: 'all 0.2s ease',
                                                     display: 'inline-flex',
@@ -338,14 +353,14 @@ export default function AccountModal({ session, setSession, shown, setAccountMod
                                     balance. home.js closes this modal as it
                                     opens the shop — the two never stack. */}
                                 <div className="shop-header-actions">
-                                    {shop.enabled && (
-                                        <StampsWallet
-                                            stamps={shop.stamps}
-                                            adFreeMsLeft={shop.adFreeMsLeft}
-                                            text={text}
-                                            lang={lang}
-                                            onOpenShop={onOpenShop}
-                                        />
+                                    {onOpenShop && (
+                                        <button
+                                            type="button"
+                                            className="gb-account-customize-btn"
+                                            onClick={onOpenShop}
+                                        >
+                                            Customize
+                                        </button>
                                     )}
 
                                     <button

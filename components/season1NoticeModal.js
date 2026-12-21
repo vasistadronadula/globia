@@ -325,7 +325,7 @@ export default function Season1NoticeModal({ session, eloNotice, onDismissed }) 
            --gradLight). No new gradient card vocabulary is invented here: the
            card itself is ui/Modal's, and these are its inserts. */
         .s1 {
-          font-family: "Lexend", "Lexend Fallback", sans-serif;
+          font-family: "Exo 2", "Chakra Petch", sans-serif;
           display: flex;
           flex-direction: column;
           gap: 18px;

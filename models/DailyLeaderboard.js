@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const dailyLeaderboardSchema = new mongoose.Schema({
   // Date this leaderboard represents (midnight UTC)

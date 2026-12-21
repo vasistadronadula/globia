@@ -5,7 +5,7 @@
 // configDotenv() call in the body, or the kill switch never reaches this
 // process.
 import 'dotenv/config';
-import mongoose from 'mongoose';
+import mongoose from './serverUtils/neonAdapter.js';
 import User from './models/User.js';
 import { STARTING_ELO, MIGRATION_AT } from './components/utils/ratingFlags.js';
 import { buildEloRankMap } from './serverUtils/eloRankQuery.js';
@@ -49,15 +49,15 @@ console.log("Locations in mainWorld", mainWorld.length);
 console.log('[INFO] Starting cron.js...');
 
 let dbEnabled = false;
-if (!process.env.MONGODB) {
-  console.log("[MISSING-ENV WARN] MONGODB env variable not set");
+if (!process.env.DATABASE_URL) {
+  console.log("[MISSING-ENV WARN] DATABASE_URL env variable not set");
   dbEnabled = false;
 } else {
-  // Connect to MongoDB
+  // Connect to Neon Lakebase Postgres
   if (mongoose.connection.readyState !== 1) {
     try {
-      await mongoose.connect(process.env.MONGODB);
-      console.log('[INFO] Database Connected');
+      await mongoose.connect(process.env.DATABASE_URL);
+      console.log('[INFO] Neon Postgres Database Connected');
       dbEnabled = true;
     } catch (error) {
       console.error('[ERROR] Database connection failed!', error.message);
@@ -65,6 +65,14 @@ if (!process.env.MONGODB) {
       dbEnabled = false;
     }
   }
+}
+
+// Run TTL cleanup every hour to replace MongoDB's expireAfterSeconds indexes.
+if (dbEnabled) {
+  safeInterval('neonTtlCleanup', 60 * 60 * 1000, async () => {
+    const removed = await mongoose.runTtlCleanup();
+    if (removed > 0) console.log(`[INFO] TTL cleanup removed ${removed} expired rows`);
+  });
 }
 
 // Weekly UserStats update functionality
@@ -1075,9 +1083,9 @@ app.get('/clueCountries.json', (req, res) => {
 
 // listen 3003
 app.get('/', (req, res) => {
-  res.status(200).send('WorldGuessr Utils');
+  res.status(200).send('Globia Utils');
 });
 
 app.listen(3003, () => {
-  console.log('WorldGuessr Utils listening on port 3003');
+  console.log('Globia Utils listening on port 3003');
 });

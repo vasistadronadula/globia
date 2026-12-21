@@ -1,6 +1,6 @@
 import User from '../models/User.js';
 import { syncedClearCache } from '../serverUtils/cacheBus.js';
-import cachegoose from 'recachegoose';
+import { cachegoose } from '../serverUtils/neonAdapter.js';
 
 // Grace window before the purge cron runs. If you change this, also update the
 // `days:` value passed to deleteAccountConfirmBody in components/moderationView.js

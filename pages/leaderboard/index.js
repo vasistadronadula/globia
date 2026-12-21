@@ -377,7 +377,7 @@ const Leaderboard = ({ }) => {
   return (
     <div className={styles.container}>
       <Head>
-        <title>{text("leaderboard")}</title>
+        <title>{`${text("leaderboard")} - Globia`}</title>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {/* Removed <script src="https://unpkg.com/@phosphor/icons"> — a

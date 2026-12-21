@@ -18,7 +18,7 @@ const SCHOOL_URL = "https://schoolguessr.com";
 // width/height are the files' true pixel sizes — keep in sync if art changes.
 const BRANDS = {
   worldguessr: {
-    siteName: "WorldGuessr",
+    siteName: "Globia",
     siteUrl: SITE_URL,
     twitterCard: "summary_large_image",
     ogImage: { url: `${SITE_URL}/worldguessr-1200x630.png`, width: 1200, height: 630, type: "image/png" },
@@ -50,94 +50,11 @@ export default function HeadContent({ text, inCoolMathGames, inCrazyGames = fals
       return () => {};
     }
 
-    // NEXT_PUBLIC_SCHOOLGUESSR: schoolguessr.com is not (yet) on the Playwire
-    // property's domain allowlist — serving RAMP from an unapproved domain
-    // risks flagging the whole account. Gate pending CK's allowlist approval;
-    // remove the term once confirmed.
+    // Main-site ads are disabled for Globia; no ad stack or listeners are mounted.
     if (!window.location.search.includes("crazygames") && !process.env.NEXT_PUBLIC_POKI &&
   !process.env.NEXT_PUBLIC_COOLMATH && !process.env.NEXT_PUBLIC_GAMEDISTRIBUTION &&
   !process.env.NEXT_PUBLIC_SCHOOLGUESSR && process.env.NEXT_PUBLIC_6X !== "true") {
-
-
-  // start adinplay script
-    // const scriptAp = document.createElement('script');
-    // scriptAp.src = "https://api.adinplay.com/libs/aiptag/pub/SWT/worldguessr.com/tag.min.js";
-    // scriptAp.async = true;
-    // document.body.appendChild(scriptAp);
-    // end adinplay script
-
-// ── Playwire RAMP (NitroPay's replacement, Aug 2) ──────────────────────────
-// RAMP boots in passive mode (see utils/playwire.js): no auto units, no video
-// player — slots are declared explicitly by bannerAdPlaywire.js only.
-
-      // Desktop waits for interaction even when a tutorial slot is ready.
-      // Schedule startup outside the input handler to protect responsiveness.
-      const INTERACTION_EVENTS = ['pointerdown', 'mousemove', 'touchstart', 'keydown', 'wheel'];
-      const listenerOpts = { passive: true, capture: true };
-      const onFirstInteraction = () => {
-        removeInteractionListeners();
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(loadAdStack, { timeout: 1500 });
-        } else {
-          setTimeout(loadAdStack, 200);
-        }
-      };
-      const removeInteractionListeners = () => {
-        for (const evt of INTERACTION_EVENTS) {
-          window.removeEventListener(evt, onFirstInteraction, listenerOpts);
-        }
-      };
-      for (const evt of INTERACTION_EVENTS) {
-        window.addEventListener(evt, onFirstInteraction, listenerOpts);
-      }
-
-      // Warm the script bytes once the page has fully settled — a preload
-      // hint is network-only, so this keeps first-ad latency down without
-      // giving up the interaction gate (execution still waits for a user).
-      const schedulePreload = () => {
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(preloadAdStack, { timeout: 4000 });
-        } else {
-          setTimeout(preloadAdStack, 3000);
-        }
-      };
-      if (document.readyState === 'complete') schedulePreload();
-      else window.addEventListener('load', schedulePreload, { once: true });
-
-      // Touch devices have no mousemove, so their first "interaction" is
-      // usually the tap that LEAVES the home screen — meaning phones never
-      // see the home ad at all under the pure gate. Touch-primary devices
-      // therefore also load on a settle timer: 2s after the load event
-      // (past the initial-load burst, within typical menu dwell), via idle
-      // callback, executing from the preloaded cache. Desktop keeps the
-      // pure gate — mousemove fires it effectively instantly anyway.
-      // loadAdStack is idempotent, so gate + timer can't double-load.
-      // (2s, down from 3.5s, Aug 3: revenue concession — the only inventory
-      // still sacrificed is sub-2s bounces, which never monetize anyway.)
-      let touchFallbackTimer = null;
-      const scheduleTouchFallback = () => {
-        touchFallbackTimer = setTimeout(() => {
-          if ('requestIdleCallback' in window) {
-            requestIdleCallback(loadAdStack, { timeout: 2000 });
-          } else {
-            loadAdStack();
-          }
-        }, 2000);
-      };
-      const isTouchPrimary = window.matchMedia?.('(pointer: coarse)')?.matches;
-      if (isTouchPrimary) {
-        if (document.readyState === 'complete') scheduleTouchFallback();
-        else window.addEventListener('load', scheduleTouchFallback, { once: true });
-      }
-
-      const stopCloseAdGuard = installCloseAdGuard();
-      return () => {
-        stopCloseAdGuard();
-        removeInteractionListeners();
-        window.removeEventListener('load', schedulePreload);
-        window.removeEventListener('load', scheduleTouchFallback);
-        if (touchFallbackTimer) clearTimeout(touchFallbackTimer);
-      };
+      return () => {};
     } else if(window.location.search.includes("crazygames")) {
       console.log("CrazyGames detected");
     //<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
@@ -280,7 +197,7 @@ ads.js"></script>*/
   const resolvedTitle = titleOverride || (isSchoolGuessr
     ? schoolGuessrTitle
     : inCoolMathGames
-      ? "WorldGuessr - Play it now at CoolmathGames.com"
+      ? "Globia - Play it now at CoolmathGames.com"
       : text("tabTitle"));
   const resolvedDesc = descOverride || (isSchoolGuessr ? schoolGuessrDesc : text("shortDescMeta"));
   const resolvedOgTitle = titleOverride || (isSchoolGuessr ? schoolGuessrTitle : text("fullTitle"));

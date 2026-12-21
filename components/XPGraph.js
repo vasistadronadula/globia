@@ -68,14 +68,15 @@ export function useProgression(session, isPublic, username) {
 }
 
 const useProfileZoom = createProfileZoom({ useMemo, useState, useEffect, useRef });
-const LEXEND = 'Lexend, sans-serif';
+const CHART_FONT = '"Chakra Petch", "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif';
 
 function areaFill({ chart }) {
     const { ctx, chartArea } = chart;
     if (!chartArea) return 'transparent';
     const fill = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-    fill.addColorStop(0, 'rgba(119, 244, 165, .55)');
-    fill.addColorStop(1, 'rgba(119, 244, 165, .035)');
+    fill.addColorStop(0, 'rgba(255, 255, 255, .34)');
+    fill.addColorStop(0.55, 'rgba(59, 130, 246, .22)');
+    fill.addColorStop(1, 'rgba(2, 8, 23, .02)');
     return fill;
 }
 
@@ -97,23 +98,23 @@ const peakFlag = {
         ctx.save();
         ctx.beginPath();
         ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(7, 26, 22, .9)';
+        ctx.strokeStyle = '#07152F';
         ctx.stroke();
 
-        ctx.font = `600 12px ${LEXEND}`;
+        ctx.font = `600 12px ${CHART_FONT}`;
         const width = ctx.measureText(text).width + 18;
         const height = 22;
         const left = Math.min(Math.max(x - width / 2, chartArea.left), chartArea.right - width);
         const top = Math.max(2, y - 12 - height);
         ctx.beginPath();
         ctx.roundRect(left, top, width, height, height / 2);
-        ctx.fillStyle = 'rgba(7, 26, 22, .92)';
+        ctx.fillStyle = '#07152F';
         ctx.fill();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(255, 255, 255, .25)';
+        ctx.strokeStyle = '#FFFFFF';
         ctx.stroke();
         ctx.fillStyle = '#fff';
         ctx.textAlign = 'center';
@@ -193,15 +194,15 @@ export default function XPGraph({ session, mode = 'xp', isPublic = false, userna
             label: title,
             data: points,
             parsing: false,
-            borderColor: '#fff',
+            borderColor: '#FFFFFF',
             borderWidth: 2.5,
             borderJoinStyle: 'round',
             backgroundColor: areaFill,
             fill: 'start',
-            pointRadius: context => context.dataIndex === points.length - 1 ? 4 : context.dataIndex === 0 ? 3 : 0,
-            pointBackgroundColor: '#fff',
+            pointRadius: context => context.dataIndex === points.length - 1 ? 4.5 : context.dataIndex === 0 ? 3 : 0,
+            pointBackgroundColor: '#ffffff',
             pointBorderWidth: 0,
-            pointHoverRadius: 5,
+            pointHoverRadius: 5.5,
             clip: 6,
         }],
     }), [points, title]);
@@ -233,7 +234,7 @@ export default function XPGraph({ session, mode = 'xp', isPublic = false, userna
         if (change) {
             const span = document.createElement('span');
             span.textContent = change.text;
-            span.style.color = change.good ? '#4ade80' : '#ff6b6b';
+            span.style.color = change.good ? '#93C5FD' : '#ff6b6b';
             value.appendChild(span);
         }
         tip.replaceChildren(date, value);
@@ -279,8 +280,8 @@ export default function XPGraph({ session, mode = 'xp', isPublic = false, userna
                 ticks: {
                     autoSkip: false, maxRotation: 0, align: 'inner',
                     callback: value => dates.find(tick => tick.value === value)?.label,
-                    font: { family: LEXEND, size: ctx => Math.max(11, Math.min(16, ctx.chart.width / 32)) },
-                    color: 'rgba(255,255,255,.78)',
+                    font: { family: CHART_FONT, size: ctx => Math.max(11, Math.min(15, ctx.chart.width / 32)) },
+                    color: 'rgba(255, 255, 255, .72)',
                 },
             },
             y: {
@@ -293,7 +294,7 @@ export default function XPGraph({ session, mode = 'xp', isPublic = false, userna
                 },
                 ticks: {
                     autoSkip: false, padding: 8,
-                    color: '#f1f7f4', font: { family: LEXEND, size: ctx => Math.max(12, Math.min(19, ctx.chart.width / 30, ctx.chart.height / 11)), weight: 600 },
+                    color: '#ffffff', font: { family: CHART_FONT, size: ctx => Math.max(12, Math.min(17, ctx.chart.width / 30, ctx.chart.height / 11)), weight: 600 },
                     callback: value => ticks.find(tick => tick.value === value)?.label,
                 },
             },

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Per-UTC-day count of wins by the same player over the same opponent. Feeds the
 // anti-farm decay: repeated wins against one victim inside a day yield sharply

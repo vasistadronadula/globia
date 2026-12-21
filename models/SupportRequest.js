@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // A support change that cannot be applied in one call. Applied in
 // serverUtils/support/apply.js.

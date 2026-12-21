@@ -47,7 +47,7 @@ function MapBanner({ data, active }) {
       loading="lazy"
       allowFullScreen
       referrerPolicy="no-referrer-when-downgrade"
-      src={`//www.google.com/maps/embed/v1/streetview?key=AIzaSyA2fHNuyc768n9ZJLTrfbkWLNK3sLOK-iQ&location=${locations[index % locations.length]}&fov=60`}
+      src={`//www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '')}&location=${locations[index % locations.length]}&fov=60`}
       onLoad={() => setLoaded(last => Math.max(last, index))}
       onAnimationEnd={() => setCurrent(index)}
     />
@@ -194,11 +194,11 @@ export default function MapPage({ }) {
       <Head>
         {/* shared/mapSeo.js: the same functions the edge Worker uses for the
             raw HTML, so the crawler's tags and the hydrated tags agree. */}
-        <title>{mapData?.name ? mapTitle(mapData.name) : `${text('communityMaps')} - WorldGuessr`}</title>
+        <title>{mapData?.name ? mapTitle(mapData.name) : `${text('communityMaps')} - Globia`}</title>
         <meta name="description" content={
           mapData?.name
-            ? mapDescription(mapData.description_short || mapFallbackShort(mapData.name, mapData.locationsCnt, mapData.countryCode ? 'WorldGuessr' : mapData.created_by))
-            : 'Explore the world on WorldGuessr, a free GeoGuessr alternative.'
+            ? mapDescription(mapData.description_short || mapFallbackShort(mapData.name, mapData.locationsCnt, mapData.countryCode ? 'Globia' : mapData.created_by))
+            : 'Explore the world on Globia, a free GeoGuessr alternative.'
         } />
         {isMainSite && mapData?.slug && (
           <link rel="canonical" href={`https://www.worldguessr.com/map/${mapData.slug}`} />
@@ -222,7 +222,7 @@ export default function MapPage({ }) {
             <button className={styles.back} onClick={backToGame} aria-label={text('backToGame')} title={text('backToGame')}>
               <FaArrowLeft />
             </button>
-            <button className={styles.wordmark} onClick={backToGame}>WorldGuessr</button>
+            <button className={styles.wordmark} onClick={backToGame}>Globia</button>
           </header>
 
           {mapData.name && (

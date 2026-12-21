@@ -6,7 +6,7 @@
   align-items: center;
   overflow: hidden auto;
   padding: clamp(12px, 4vh, 48px) 16px;
-  background: radial-gradient(ellipse, rgba(0, 16, 11, 0.56), rgba(0, 0, 0, 0.25));
+  background: radial-gradient(ellipse, rgba(7, 36, 78, 0.62), rgba(4, 11, 22, 0.78));
   color: white;
   text-align: center;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
@@ -18,8 +18,8 @@
 }
 
 .wordmark {
-  font: 400 clamp(26px, 4.5vh, 46px)/1 "Jockey One", "Jockey One Fallback", sans-serif;
-  text-shadow: 2px 2px black;
+  font: 700 clamp(26px, 4.5vh, 46px)/1 "Chakra Petch", "Exo 2", sans-serif;
+  text-shadow: 0 4px 18px rgba(56, 189, 248, 0.42);
 }
 
 .content {

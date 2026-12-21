@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 const playerGuessSchema = new mongoose.Schema({
   playerId: { type: String, required: true }, // accountId for logged in users, socketId for guests

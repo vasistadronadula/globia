@@ -1,4 +1,3 @@
-import { isPokiBuild } from "./utils/poki";
 import { useEffect, useMemo, useRef, useState } from "react";
 import calcPoints, { findDistance, pickBestTeamGuessIds } from "./calcPoints";
 import { useTranslation } from '@/components/useTranslations'
@@ -10,8 +9,7 @@ import { continentKey } from "./utils/continentLocale";
 import findCountryLocal, { findCountryLocalSync } from "./findCountryLocal";
 import getMyTeam from "./utils/getMyTeam";
 import CountryFlag from "./utils/countryFlag";
-import openInStreetView from "./utils/openInStreetView";
-import { toast } from "react-toastify";
+import { FaArrowRight, FaPen } from "react-icons/fa6";
 import usePlaygamaPause from "./usePlaygamaPause";
 import { getPlaygamaPaused } from "./utils/playgamaBridge";
 const QUIP_KEYS = {
@@ -40,20 +38,6 @@ const SPOT_ON_KM = 100;
 
 export default function EndBanner({ countryStreaksEnabled, singlePlayerRound, onboarding, countryGuesser, countryGuesserCorrect, guessedCountryCode, guessTier, isContinentMode, isWorldMap, dailyMode, options, lostCountryStreak, session, guessed, latLong, pinPoint, countryStreak, fullReset, km, multiplayerState, usedHint, setExplanationModalShown, mapFadingOut }) {
     const { t: text, lang } = useTranslation("common");
-
-    // The round's real location, not the guess. The helper sends pano AND
-    // viewpoint together: the pano wins, and Google falls back to the
-    // viewpoint when a map-file panoId is stale.
-    const openLocationInStreetView = () => {
-        openInStreetView({
-            lat: latLong?.lat,
-            lng: latLong?.long,
-            panoId: latLong?.panoId,
-            heading: latLong?.heading,
-        }).then((outcome) => {
-            if (outcome === "copied") toast.success(text("copiedToClipboard"));
-        });
-    };
     const confettiTriggered = useRef(false);
     const autoAdvanceTimer = useRef(null);
     const autoAdvanceTimeout = useRef(null);
@@ -467,146 +451,137 @@ export default function EndBanner({ countryStreaksEnabled, singlePlayerRound, on
     // live so endBannerFadeOut can animate it. Entry is untouched
     // (mapFadingOut is false at reveal, content renders live).
     const bannerContent = (
-        <>
+        <div className="gb-banner-layout">
+            <div className="gb-banner-main">
+                <div className="bannerContent">
+                    {/* Main result line */}
+                    {damageHeadline ? (
+                        <>
+                            {duelRevealCountry && (
+                                <span className='smallmainBannerTxt'>{countryReveal(duelRevealCountry)}</span>
+                            )}
+                            <span className='mainBannerTxt'>
+                                {damageHeadline.dmg > 0
+                                    ? `${damageHeadline.dealt ? '⚔️' : '💔'} ${text(damageHeadline.dealt ? "dealtDamage" : "tookDamage", { dmg: compactPts(damageHeadline.dmg) })}`
+                                    : text("teamRoundTied")}
+                            </span>
+                            {isPerfectRound && (
+                                <p className='motivation perfect5kLine'>{perfectChip}</p>
+                            )}
+                            {teamCarrierText && (
+                                <span className='smallmainBannerTxt'>{teamCarrierText}</span>
+                            )}
+                            <p className='motivation team-round-personal'>{personalRoundText}</p>
+                        </>
+                    ) : isClassicRound && wrongCountryName ? (
+                        <>
+                            <span className='mainBannerTxt'>{countryReveal(wrongCountryName)}</span>
+                            {distanceText && (
+                                <span className='smallmainBannerTxt'>{classicDistanceLine}</span>
+                            )}
+                        </>
+                    ) : isClassicRound && correctCountryName ? (
+                        <>
+                            <span className='mainBannerTxt'>{countryCorrect(correctCountryName)}</span>
+                            {distanceText && (
+                                <span className='smallmainBannerTxt'>{classicDistanceLine}</span>
+                            )}
+                        </>
+                    ) : isClassicRound && pinPoint && (km >= 0) ? (
+                        <span className='mainBannerTxt'>{classicDistanceLine}</span>
+                    ) : isClassicRound && !pinPoint ? (
+                        <span className='mainBannerTxt'>{text("didntGuess")}</span>
+                    ) : countryGuesser ? (
+                        <span className='mainBannerTxt'>{
+                            countryGuesserCorrect
+                                ? text("correctCountryNice")
+                                : isContinentMode
+                                    ? text("incorrectContinentWas", { continent: text(continentKey(continentFromCode(latLong?.country))) })
+                                    : countryReveal(nameFromCode(latLong?.country, lang))
+                        }</span>
+                    ) : null}
 
-            {/* Opens the round's location in Google Street View in a new tab.
-                Embedded portals (and popup blockers) can't do that, so those
-                get the link copied instead — see utils/openInStreetView. This
-                replaced an in-page show-pano/show-map toggle: that toggle had
-                to fight the round's own Street View for the same element,
-                which is unworkable now that the pano spends the reveal
-                preloading the NEXT round. */}
-            {!isPokiBuild && <button className="openInMaps topGameInfoButton" onClick={openLocationInStreetView}>
-                {text("openInMaps")}
-            </button>}
+                    {/* Meta row: Points badge + streak + team line cleanly side-by-side */}
+                    {(!countryGuesser && !damageHeadline && !showTeamGameRoundLine) || showTeamGameRoundLine || showStreaks ? (
+                        <div className="gb-banner-telemetry">
+                            {!countryGuesser && !damageHeadline && !showTeamGameRoundLine && (
+                                <p className={`motivation bannerPoints${isPerfectRound ? ' perfect5kLine' : ''}`}>
+                                    {isPerfectRound ? perfectChip : text("gotPoints", { p: displayPoints })}
+                                </p>
+                            )}
 
-            <div className="bannerContent">
-                {/* Main result line */}
-                {damageHeadline ? (
-                    <>
-                        {duelRevealCountry && (
-                            <span className='smallmainBannerTxt'>{countryReveal(duelRevealCountry)}</span>
-                        )}
-                        <span className='mainBannerTxt'>
-                            {damageHeadline.dmg > 0
-                                ? `${damageHeadline.dealt ? '⚔️' : '💔'} ${text(damageHeadline.dealt ? "dealtDamage" : "tookDamage", { dmg: compactPts(damageHeadline.dmg) })}`
-                                : text("teamRoundTied")}
-                        </span>
-                        {isPerfectRound && (
-                            <p className='motivation perfect5kLine'>{perfectChip}</p>
-                        )}
-                        {teamCarrierText && (
-                            <span className='smallmainBannerTxt'>{teamCarrierText}</span>
-                        )}
-                        <p className='motivation team-round-personal'>{personalRoundText}</p>
-                    </>
-                ) : isClassicRound && wrongCountryName ? (
-                    <>
-                        <span className='mainBannerTxt'>{countryReveal(wrongCountryName)}</span>
-                        {distanceText && (
-                            <span className='smallmainBannerTxt'>{classicDistanceLine}</span>
-                        )}
-                    </>
-                ) : isClassicRound && correctCountryName ? (
-                    <>
-                        <span className='mainBannerTxt'>{countryCorrect(correctCountryName)}</span>
-                        {distanceText && (
-                            <span className='smallmainBannerTxt'>{classicDistanceLine}</span>
-                        )}
-                    </>
-                ) : isClassicRound && pinPoint && (km >= 0) ? (
-                    <span className='mainBannerTxt'>{classicDistanceLine}</span>
-                ) : isClassicRound && !pinPoint ? (
-                    <span className='mainBannerTxt'>{text("didntGuess")}</span>
-                ) : countryGuesser ? (
-                    <span className='mainBannerTxt'>{
-                        countryGuesserCorrect
-                            ? text("correctCountryNice")
-                            : isContinentMode
-                                ? text("incorrectContinentWas", { continent: text(continentKey(continentFromCode(latLong?.country))) })
-                                : countryReveal(nameFromCode(latLong?.country, lang))
-                    }</span>
-                ) : null}
+                            {showTeamGameRoundLine && (
+                                <>
+                                    {isPerfectRound && (
+                                        <p className="motivation perfect5kLine">{perfectChip}</p>
+                                    )}
+                                    <p className="motivation team-round-line">{text(teamRoundResultKey)}</p>
+                                    {teamCarrierText && (
+                                        <p className="motivation team-round-line">{teamCarrierText}</p>
+                                    )}
+                                </>
+                            )}
 
-                {/* Points (classic only; team rounds carry them in the distance line) */}
-                {!countryGuesser && !damageHeadline && !showTeamGameRoundLine && (
-                    <p className={`motivation bannerPoints${isPerfectRound ? ' perfect5kLine' : ''}`}>
-                        {isPerfectRound ? perfectChip : text("gotPoints", { p: displayPoints })}
-                    </p>
-                )}
+                            {showStreaks && (
+                                <p className="motivation">
+                                    {countryStreak > 0 && (
+                                        <span className="streakBadge">🔥 {isContinentMode ? text("onContinentStreak", { streak: countryStreak }) : text("onCountryStreak", { streak: countryStreak })}</span>
+                                    )}
+                                    {lostCountryStreak > 0 && (isContinentMode ? text("lostContinentStreak", { streak: lostCountryStreak }) : text("lostCountryStreak", { streak: lostCountryStreak }))}
+                                </p>
+                            )}
+                        </div>
+                    ) : null}
 
-                {showTeamGameRoundLine && (
-                    <>
-                        {isPerfectRound && (
-                            <p className="motivation perfect5kLine">{perfectChip}</p>
-                        )}
-                        <p className="motivation team-round-line">{text(teamRoundResultKey)}</p>
-                        {teamCarrierText && (
-                            <p className="motivation team-round-line">{teamCarrierText}</p>
-                        )}
-                    </>
-                )}
+                    {quipRef.current ? (
+                        <p className="motivation quip">{text(quipRef.current)}</p>
+                    ) : forgotToGuess ? (
+                        <p className="motivation quip">{text("didntGuess")}</p>
+                    ) : null}
 
-                {/* Streak badge */}
-                {showStreaks && (
-                    <p className="motivation">
-                        {countryStreak > 0 && (
-                            <span className="streakBadge">🔥 {isContinentMode ? text("onContinentStreak", { streak: countryStreak }) : text("onCountryStreak", { streak: countryStreak })}</span>
-                        )}
-                        {lostCountryStreak > 0 && (isContinentMode ? text("lostContinentStreak", { streak: lostCountryStreak }) : text("lostCountryStreak", { streak: lostCountryStreak }))}
-                    </p>
-                )}
-
-                {/* Funny quip (SP country/continent guesser), or a plain "you
-                    didn't guess" note when the round timed out with no pick. */}
-                {quipRef.current ? (
-                    <p className="motivation quip">{text(quipRef.current)}</p>
-                ) : forgotToGuess ? (
-                    <p className="motivation quip">{text("didntGuess")}</p>
-                ) : null}
-
-                {/* Location fact (onboarding only) */}
-                {locationFact && (
-                    <p className="motivation locationFact">{locationFact}</p>
-                )}
+                    {locationFact && (
+                        <p className="motivation locationFact">{locationFact}</p>
+                    )}
+                </div>
             </div>
 
             {!multiplayerState && (
-                <div className="endButtonContainer">
-                    {onboarding && !onboarding.completed ? (
-                        <button className={`playAgain${isLastRound ? ' lastRoundPulse' : ''}`} onClick={(event) => {
-                            clearAutoAdvance();
-                            logOnboardingAdvance("manual-click", {
-                                pointerType: event?.nativeEvent?.pointerType,
-                                detail: event?.detail,
-                                isTrusted: event?.nativeEvent?.isTrusted,
-                                clientX: event?.nativeEvent?.clientX,
-                                clientY: event?.nativeEvent?.clientY,
-                            });
-                            fullReset({ source: "endBannerClick" });
-                        }}>
-                            {`${isLastRound ? text("viewResults") : text("nextRound")}${autoAdvanceCountdown != null ? ` (${autoAdvanceCountdown})` : ''}`}
-                        </button>
-                    ) : (
-                        <button className="playAgain" onClick={() => { fullReset(); }}>
-                            {isLastRound ? text("viewResults") : text("nextRound")}
-                        </button>
-                    )}
+            <div className="gb-banner-actions">
+                    <div className="endButtonContainer">
+                        {onboarding && !onboarding.completed ? (
+                            <button className={`playAgain${isLastRound ? ' lastRoundPulse' : ''}`} onClick={(event) => {
+                                clearAutoAdvance();
+                                logOnboardingAdvance("manual-click", {
+                                    pointerType: event?.nativeEvent?.pointerType,
+                                    detail: event?.detail,
+                                    isTrusted: event?.nativeEvent?.isTrusted,
+                                    clientX: event?.nativeEvent?.clientX,
+                                    clientY: event?.nativeEvent?.clientY,
+                                });
+                                fullReset({ source: "endBannerClick" });
+                            }}>
+                                <span>{`${isLastRound ? text("viewResults") : text("nextRound")}${autoAdvanceCountdown != null ? ` (${autoAdvanceCountdown})` : ''}`}</span>
+                                <FaArrowRight aria-hidden="true" />
+                            </button>
+                        ) : (
+                            <button className="playAgain" onClick={() => { fullReset(); }}>
+                                <span>{isLastRound ? text("viewResults") : text("nextRound")}</span>
+                                <FaArrowRight aria-hidden="true" />
+                            </button>
+                        )}
 
-                    {session?.token?.canMakeClues && (
-                        <button className="openInMaps" onClick={() => {
-                            // Used to flip the pano into view first so the clue
-                            // author could see what they were describing. The
-                            // Street View tab above does that job now, and the
-                            // in-page pano is no longer ours to show.
-                            setExplanationModalShown(true);
-                        }}>
-                            {text("writeExplanation")}
-                        </button>
-                    )}
-                </div>
+                        {session?.token?.canMakeClues && (
+                            <button className="openInMaps gb-banner-utility" onClick={() => {
+                                setExplanationModalShown(true);
+                            }}>
+                                <FaPen aria-hidden="true" />
+                                <span>{text("writeExplanation")}</span>
+                            </button>
+                        )}
+                    </div>
+            </div>
             )}
-        </>
+        </div>
     );
     const frozenContentRef = useRef(bannerContent);
     if (!mapFadingOut) frozenContentRef.current = bannerContent;

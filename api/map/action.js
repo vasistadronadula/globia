@@ -6,7 +6,7 @@
 
 // import countries from '@/public/countries.json';
 // import officialCountryMaps from '@/public/officialCountryMaps.json';
-import mongoose from 'mongoose';
+import mongoose from '../../serverUtils/neonAdapter.js';
 import mapConst from '../../components/maps/mapConst.js';
 import parseMapData, { matchShortMapsLink, isResolvedMapsUrl } from '../../components/utils/parseMapData.js';
 import generateSlug from '../../components/utils/slugGenerator.js';

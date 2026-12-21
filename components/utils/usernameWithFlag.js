@@ -1,6 +1,7 @@
 import CountryFlag from './countryFlag';
 import guestNameString from '@/serverUtils/guestNameFromString';
 import { getItem } from '@/shared/shop/catalog';
+import { getFreeItem } from '@/shared/shop/freeCustomCatalog';
 
 /* ===========================================================================
  *  Shop name glows — THE shared recipe
@@ -55,7 +56,7 @@ const ANIMATED_GLOW_CLASS = {
 /** Hex for a glow sku on a given surface, or null (unknown/non-glow sku). */
 export function glowColorFor(sku, surface = GLOW_DARK) {
   if (!sku) return null;
-  const item = getItem(sku);
+  const item = getItem(sku) || getFreeItem(sku);
   if (!item || item.type !== 'glow') return null;
   return (surface === GLOW_LIGHT ? item.glowLight : item.glowDark) || null;
 }

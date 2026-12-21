@@ -23,11 +23,11 @@ export default function NotFound() {
   return (
     <main className={styles.page} onPointerMove={lookAtPointer}>
       <Head>
-        <title>{`404 · ${t('lostHeading')} · WorldGuessr`}</title>
+        <title>{`404 · ${t('lostHeading')} · Globia`}</title>
         <meta name="robots" content="noindex" />
         <link rel="icon" href={asset('/icon.ico')} />
       </Head>
-      <a className={styles.wordmark} href={home}>WorldGuessr</a>
+      <a className={styles.wordmark} href={home}>Globia</a>
       <div className={styles.content}>
         <svg className={styles.scene} viewBox="0 0 900 356" aria-hidden="true">
           <g fill="none" stroke="white" strokeWidth="4" strokeLinecap="round">

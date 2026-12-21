@@ -298,7 +298,7 @@ export default function ReportModal({
               background: 'rgba(255, 255, 255, 0.05)',
               color: 'white',
               fontSize: '14px',
-              fontFamily: '"Lexend", "Lexend Fallback", sans-serif',
+              fontFamily: '"Exo 2", "Chakra Petch", sans-serif',
               cursor: 'pointer'
             }}
           >
@@ -349,7 +349,7 @@ export default function ReportModal({
               background: 'rgba(255, 255, 255, 0.05)',
               color: 'white',
               fontSize: '14px',
-              fontFamily: '"Lexend", "Lexend Fallback", sans-serif',
+              fontFamily: '"Exo 2", "Chakra Petch", sans-serif',
               resize: 'vertical',
               minHeight: '120px'
             }}

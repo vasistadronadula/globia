@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Frozen result of one pay week (Monday 00:00 UTC to the next Monday).
 // Written once by cron after the week's grace period, never edited, so the

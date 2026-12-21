@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Per-period counters for bot-earn and consumable-purchase limits. These are
 // progress numbers, NOT money — no balance or payment state lives here.

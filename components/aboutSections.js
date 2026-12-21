@@ -73,7 +73,7 @@ export default function AboutSections({ mapCount = 0 }) {
       <h2>How a round works</h2>
       <div className="aboutPage__figures">
         <figure>
-          <img src={asset("/tutorial1.png")} alt="A WorldGuessr round: Street View of the Statue of Liberty, waiting for a guess" width="405" height="298" loading="lazy" />
+          <img src={asset("/tutorial1.png")} alt="A Globia round: Street View of the Statue of Liberty, waiting for a guess" width="405" height="298" loading="lazy" />
           <figcaption>1. You land somewhere in Street View. Move, turn and zoom to find clues: language, road signs, plates, plants, the side of the road cars drive on.</figcaption>
         </figure>
         <figure>
@@ -97,16 +97,16 @@ export default function AboutSections({ mapCount = 0 }) {
         ))}
       </dl>
 
-      <h2>WorldGuessr and GeoGuessr</h2>
+      <h2>Globia and GeoGuessr</h2>
       <p>
-        GeoGuessr is the game that started the genre. WorldGuessr is a free alternative to it: a separate game, made
+        GeoGuessr is the game that started the genre. Globia is a free alternative to it: a separate game, made
         by an independent developer, not affiliated with GeoGuessr. The differences that matter to most players are
         below. GeoGuessr details are as of 2026 and may change; check their site for current terms.
       </p>
       <div className="aboutPage__tableWrap">
         <table className="aboutPage__table">
           <thead>
-            <tr><th></th><th>WorldGuessr</th><th>GeoGuessr</th></tr>
+            <tr><th></th><th>Globia</th><th>GeoGuessr</th></tr>
           </thead>
           <tbody>
             {COMPARE(mapCount).map(([k, a, b, win]) => (
@@ -120,9 +120,9 @@ export default function AboutSections({ mapCount = 0 }) {
         </table>
       </div>
       <p>
-        Full, sourced comparisons: <a href="/compare-to-geoguessr">WorldGuessr vs GeoGuessr</a>,{" "}
-        <a href="/compare-to-openguessr">WorldGuessr vs OpenGuessr</a>,{" "}
-        <a href="/compare-to-geotastic">WorldGuessr vs Geotastic</a>.
+        Full, sourced comparisons: <a href="/compare-to-geoguessr">Globia vs GeoGuessr</a>,{" "}
+        <a href="/compare-to-openguessr">Globia vs OpenGuessr</a>,{" "}
+        <a href="/compare-to-geotastic">Globia vs Geotastic</a>.
       </p>
       <p>
         Other games in the genre worth a look:{" "}
@@ -136,7 +136,7 @@ export default function AboutSections({ mapCount = 0 }) {
 
       <h2>Apps</h2>
       <p>
-        WorldGuessr has native apps for <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Android on Google Play</a> and
+        Globia has native apps for <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Android on Google Play</a> and
         for <a href={APP_STORE_URL} target="_blank" rel="noreferrer">iPhone and iPad on the App Store</a>. They use the same
         account as the website, so your rating, streaks and maps carry over. The Android app is rated {PLAY_STORE_RATING.value} out
         of 5 from {PLAY_STORE_RATING.count.toLocaleString("en-US")} ratings.

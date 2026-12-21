@@ -1,6 +1,6 @@
 import User from '../models/User.js';
 import { syncedClearCache } from '../serverUtils/cacheBus.js';
-import cachegoose from 'recachegoose';
+import { cachegoose } from '../serverUtils/neonAdapter.js';
 
 /**
  * Cancel a pending self-service account deletion (restore the account) within the

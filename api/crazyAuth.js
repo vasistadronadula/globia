@@ -4,7 +4,7 @@ import axios from "axios";
 import { createUUID } from "../components/createUUID.js";
 import User, { USERNAME_COLLATION, STARTING_ELO } from "../models/User.js";
 import timezoneToCountry from "../serverUtils/timezoneToCountry.js";
-import cachegoose from 'recachegoose';
+import { cachegoose } from '../serverUtils/neonAdapter.js';
 import { getLeague } from '../components/utils/leagues.js';
 import { STARTING_ELO as DEFAULT_ELO } from '../components/utils/ratingFlags.js';
 import { computeEloRank } from '../serverUtils/eloRankQuery.js';

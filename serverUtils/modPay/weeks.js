@@ -1,6 +1,6 @@
 // Loads one week's data, scores it, freezes finished weeks and creates
 // monthly payouts. Run daily by cron; every step is idempotent.
-import mongoose from 'mongoose';
+import mongoose from '../neonAdapter.js';
 import User from '../../models/User.js';
 import Report from '../../models/Report.js';
 import ModerationLog from '../../models/ModerationLog.js';

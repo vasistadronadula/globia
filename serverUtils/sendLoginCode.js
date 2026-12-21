@@ -39,15 +39,15 @@ const BRAND_GREEN = '#245734';
 
 function textBody(code) {
   return [
-    'WorldGuessr',
+    'Globia',
     '',
     `Your code is ${code}`,
     '',
-    `It works for ${LOGIN_CODE_TTL_MINUTES} minutes. Type it into WorldGuessr to finish signing in.`,
+    `It works for ${LOGIN_CODE_TTL_MINUTES} minutes. Type it into Globia to finish signing in.`,
     '',
     'If you did not ask for this code, you can ignore this email. Nobody can sign in without it.',
     '',
-    `WorldGuessr · https://www.${SITE}`,
+    `Globia · https://www.${SITE}`,
   ].join('\n');
 }
 
@@ -61,7 +61,7 @@ function htmlBody(code) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
-<title>Your WorldGuessr code</title>
+<title>Your Globia code</title>
 <!-- The brand text face. Apple Mail / iOS Mail / Samsung Mail load it;
      Gmail and Outlook ignore web fonts and fall back to the system stack. -->
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
@@ -71,20 +71,20 @@ function htmlBody(code) {
 </style>
 </head>
 <body style="margin:0;padding:0;background:#f2f4f3;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Your WorldGuessr code is ${code}. It works for ${LOGIN_CODE_TTL_MINUTES} minutes.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Your Globia code is ${code}. It works for ${LOGIN_CODE_TTL_MINUTES} minutes.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4f3;">
   <tr>
     <td align="center" style="padding:40px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:440px;background:#ffffff;border-radius:16px;">
         <tr>
           <td style="padding:32px 32px 8px;font-family:'Lexend',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <div class="wg-lexend" style="font-family:'Lexend',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;line-height:1;color:${BRAND_GREEN};letter-spacing:-0.2px;">WorldGuessr</div>
+            <div class="wg-lexend" style="font-family:'Lexend',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;line-height:1;color:${BRAND_GREEN};letter-spacing:-0.2px;">Globia</div>
           </td>
         </tr>
         <tr>
           <td style="padding:16px 32px 0;font-family:'Lexend',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
             <div style="font-size:22px;font-weight:700;line-height:1.3;">Your code</div>
-            <div style="font-size:15px;line-height:1.5;color:#4b5563;margin-top:6px;">Type it into WorldGuessr to finish signing in.</div>
+            <div style="font-size:15px;line-height:1.5;color:#4b5563;margin-top:6px;">Type it into Globia to finish signing in.</div>
           </td>
         </tr>
         <tr>
@@ -103,7 +103,7 @@ function htmlBody(code) {
         <tr>
           <td style="padding:18px 8px 0;font-family:'Lexend',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;text-align:center;">
             CoderGautam LLC &middot; <a href="https://www.${SITE}" style="color:#9ca3af;text-decoration:underline;">www.${SITE}</a><br>
-            You received this because someone entered this email address to sign in to WorldGuessr.
+            You received this because someone entered this email address to sign in to Globia.
           </td>
         </tr>
       </table>
@@ -130,7 +130,7 @@ export async function sendLoginCode({ to, code }) {
       from,
       to,
       // Code first so it shows in the notification preview.
-      subject: `${code} is your WorldGuessr code`,
+      subject: `${code} is your Globia code`,
       text: textBody(code),
       html: htmlBody(code),
       headers: {

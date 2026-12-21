@@ -24,7 +24,7 @@ export default function HallOfFamePage() {
   return (
     <div className="hof-page">
       <Head>
-        <title>{`${text("hallOfFameTitle")} - WorldGuessr`}</title>
+        <title>{`${text("hallOfFameTitle")} - Globia`}</title>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content={text("hallOfFameSubtitle")} />

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // One emailed 6-digit login code (api/emailLogin.js issues, api/emailVerify.js
 // redeems). The code itself is never stored: codeHash is sha256(loginId:code)

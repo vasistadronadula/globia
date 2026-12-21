@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 import User, { USERNAME_COLLATION } from '../models/User.js';
 import { STARTING_ELO } from '../components/utils/ratingFlags.js';
 import { getLeague } from '../components/utils/leagues.js';
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
   // Connect to MongoDB if not already connected (needed for view tracking)
   if (mongoose.connection.readyState !== 1) {
     try {
-      await mongoose.connect(process.env.MONGODB);
+      await mongoose.connect(process.env.DATABASE_URL);
     } catch (error) {
       console.error('Database connection failed:', error);
       return res.status(500).json({ message: 'Internal server error' });

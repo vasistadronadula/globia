@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../serverUtils/neonAdapter.js';
 
 // Mod pay settings, one document. Created automatically the first time mod pay
 // runs with TREMENDOUS_API_KEY set; edited from the admin page.

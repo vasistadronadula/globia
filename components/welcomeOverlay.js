@@ -98,7 +98,7 @@ export default function WelcomeOverlay({ onModeSelected, onSkip, autoSelect, act
         {isSchoolGuessr ? (
           <>
             <p className="welcome-modal__desc">
-              A kid-friendly version of WorldGuessr made for classrooms and schools.
+              A kid-friendly version of Globia made for classrooms and schools.
             </p>
             <ul style={{
               textAlign: 'left',
@@ -110,8 +110,8 @@ export default function WelcomeOverlay({ onModeSelected, onSkip, autoSelect, act
               opacity: 0.92,
             }}>
               <li>Chats and user content are turned off</li>
-              <li>Same maps and gameplay as WorldGuessr</li>
-              <li>Maintained by the WorldGuessr team!</li>
+              <li>Same maps and gameplay as Globia</li>
+              <li>Maintained by the Globia team!</li>
             </ul>
           </>
         ) : (

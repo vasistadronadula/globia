@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from '../neonAdapter.js';
 import StampLedger from '../../models/StampLedger.js';
 
 /* ===========================================================================
