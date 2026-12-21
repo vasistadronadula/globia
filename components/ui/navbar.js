@@ -124,7 +124,7 @@ export default function Navbar({ maintenance, joinCodePress, inCrazyGames, inGam
                 <WsIcon
                     connected={multiplayerState?.connected}
                     connecting={multiplayerState?.connecting}
-                    shown={!!multiplayerState && screen !== 'onboarding'}
+                    shown={!!multiplayerState && !multiplayerState.wsDisabled && screen !== 'onboarding'}
                     onClick={!multiplayerState?.connected ? onConnectionError : undefined}
                 />
 

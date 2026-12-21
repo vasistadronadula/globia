@@ -3302,9 +3302,9 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 
 .gb-social-box--home {
   position: fixed;
-  right: clamp(16px, 2.5vw, 32px);
+  right: clamp(12px, 2.5vw, 32px);
   bottom: clamp(14px, 2vh, 24px);
-  width: 300px;
+  width: min(300px, calc(100vw - 24px));
   height: min(370px, calc(100svh - 148px));
   z-index: 120;
 }

@@ -139,7 +139,7 @@ function logCritical(tag, details) {
 }
 
 // Setup  /api routes
-const apiFolder = path.join(__dirname, 'api');
+const apiFolder = path.join(__dirname, 'endpoints');
 function loadFolder(folder, subdir = '') {
   fs.readdirSync(folder).forEach(file => {
     const filePath = path.join(folder, file);
@@ -147,11 +147,11 @@ function loadFolder(folder, subdir = '') {
       loadFolder(filePath, subdir + file + '/');
       return;
     }
-    if(!file.endsWith('.js')) {
+    if(!file.endsWith('.js') || file.startsWith('_')) {
       return;
     }
 
-    const routePath = './api/' + subdir + file.split('.')[0]+'.js';
+    const routePath = './endpoints/' + subdir + file.split('.')[0]+'.js';
     const webPath = '/api/' + subdir + file.split('.')[0];
     import(routePath).then(module => {
       app.all(webPath, (req, res) => {

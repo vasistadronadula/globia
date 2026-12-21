@@ -22,7 +22,7 @@ vi.mock('../models/DailyChallengeStats.js', () => ({
 vi.mock('../serverUtils/dailyChallenge.js', () => ({ isValidDailyDate: () => true }));
 vi.mock('../serverUtils/dailyStreak.js', () => ({ effectiveStreak: () => 0, isGraceDay: () => false }));
 vi.mock('../serverUtils/dailyRank.js', () => ({ exactDailyRank: async () => null }));
-vi.mock('../api/dailyChallenge/leaderboard.js', () => ({ invalidateDailyLeaderboardCache: () => {} }));
+vi.mock('../endpoints/dailyChallenge/leaderboard.js', () => ({ invalidateDailyLeaderboardCache: () => {} }));
 
 // The aggregate builder: `.option()` returns the promise the handler awaits.
 function aggregateResolving(rows) {

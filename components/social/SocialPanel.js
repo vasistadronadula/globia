@@ -65,6 +65,7 @@ export default function SocialPanel({
   const { multiplayerState, sendMessage, subscribeMessages } = useMultiplayer();
 
   const signedIn = !!session?.token?.secret;
+  const wsDisabled = !!multiplayerState?.wsDisabled;
   const connected = !!(multiplayerState?.connected && multiplayerState?.verified);
 
   // Desktop home starts expanded on wide screens, collapsed on compact/mobile.
@@ -73,6 +74,17 @@ export default function SocialPanel({
     if (typeof window === 'undefined') return false;
     return window.innerWidth >= 1060 && window.innerHeight >= 640;
   });
+
+  useEffect(() => {
+    if (variant !== 'home' || typeof window === 'undefined') return undefined;
+    const onResize = () => {
+      if (window.innerWidth < 1060 || window.innerHeight < 640) {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [variant]);
 
   const [tab, setTab] = useState('friends'); // 'friends' | 'online' | 'requests'
   const [friends, setFriends] = useState([]);
@@ -311,7 +323,11 @@ export default function SocialPanel({
       {/* List Viewport */}
       <div className="gb-social-list">
         {!connected ? (
-          <div className="gb-social-empty">Connecting to multiplayer...</div>
+          <div className="gb-social-empty">
+            {wsDisabled
+              ? 'Multiplayer server offline — set NEXT_PUBLIC_WS_HOST to connect friends & invites.'
+              : 'Connecting to multiplayer...'}
+          </div>
         ) : !signedIn && tab !== 'online' ? (
           <div className="gb-social-guest">
             <p>Sign in to add friends, manage requests, and invite squadmates.</p>

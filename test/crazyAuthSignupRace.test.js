@@ -13,7 +13,7 @@ vi.mock('axios', () => ({ default: { get: async () => ({ data: { publicKey: 'k' 
 vi.mock('recachegoose', () => ({ default: { clearCache: () => {} } }));
 vi.mock('../serverUtils/eloRankQuery.js', () => ({ computeEloRank: async () => 1 }));
 vi.mock('../serverUtils/bannedIdentities.js', () => ({ findBannedIdentity: async () => null, bannedIdentityMessage: () => '' }));
-vi.mock('../api/stampShop.js', () => ({ entitlementFields: () => ({}), defaultEntitlementFields: () => ({}) }));
+vi.mock('../endpoints/stampShop.js', () => ({ entitlementFields: () => ({}), defaultEntitlementFields: () => ({}) }));
 
 vi.mock('../models/User.js', () => {
   const tick = () => new Promise(r => setTimeout(r, 5)); // a real DB round trip lets the requests interleave

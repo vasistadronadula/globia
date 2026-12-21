@@ -6669,7 +6669,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                                 loop
                                 muted
                                 playsInline
-                                preload="auto"
+                                preload="metadata"
                                 poster={asset("/earth-space.webp")}
                                 aria-hidden="true"
                             >
@@ -6969,15 +6969,17 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 {connectionErrorModalShown && <AlertModal
                     isOpen={true}
                     onClose={() => setConnectionErrorModalShown(false)}
-                    title={multiplayerState.connecting ? text("multiplayerConnecting") : text("multiplayerNotConnected")}
-                    message={multiplayerState.connecting
-                        ? text("connectingMessage", {
-                            currentRetry: multiplayerState.currentRetry,
-                            maxRetries: multiplayerState.maxRetries
-                        })
-                        : text("multiplayerConnectionErrorMessage")
+                    title={multiplayerState.wsDisabled ? "Multiplayer Server Offline" : (multiplayerState.connecting ? text("multiplayerConnecting") : text("multiplayerNotConnected"))}
+                    message={multiplayerState.wsDisabled
+                        ? "Live multiplayer duels, parties, and online friends require hosting the standalone WebSocket server (ws/ws.js) and setting NEXT_PUBLIC_WS_HOST on Vercel.\n\nSingleplayer, Quizzes, Daily Challenge, Maps, Profiles, and Leaderboards are ready to play now."
+                        : (multiplayerState.connecting
+                            ? text("connectingMessage", {
+                                currentRetry: multiplayerState.currentRetry,
+                                maxRetries: multiplayerState.maxRetries
+                            })
+                            : text("multiplayerConnectionErrorMessage"))
                     }
-                    type={multiplayerState.connecting ? "warning" : "error"}
+                    type={(multiplayerState.connecting || multiplayerState.wsDisabled) ? "warning" : "error"}
                 />}
 
 

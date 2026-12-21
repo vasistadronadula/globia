@@ -17,8 +17,8 @@ vi.mock('../models/GuestProfile.js', () => ({ default: mocks.GuestProfile }));
 vi.mock('../models/GuestScore.js', () => ({ default: mocks.GuestScore }));
 vi.mock('../models/DailyChallengeScore.js', () => ({ default: mocks.DailyChallengeScore }));
 vi.mock('../serverUtils/dailyGameHistoryWriter.js', () => ({ writeLoggedInDailyGame: mocks.writeLoggedInDailyGame }));
-vi.mock('../api/dailyChallenge/submit.js', () => ({ incrementStats: mocks.incrementStats }));
-vi.mock('../api/dailyChallenge/results.js', () => ({ invalidateDailyPublicCache: mocks.invalidateDailyPublicCache }));
+vi.mock('../endpoints/dailyChallenge/submit.js', () => ({ incrementStats: mocks.incrementStats }));
+vi.mock('../endpoints/dailyChallenge/results.js', () => ({ invalidateDailyPublicCache: mocks.invalidateDailyPublicCache }));
 
 const DATE = '2026-09-06';
 const locations = [

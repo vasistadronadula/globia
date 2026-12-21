@@ -40,7 +40,7 @@ vi.mock('../models/NameChangeRequest.js', () => ({ default: {} }));
 vi.mock('../models/Game.js', () => ({ default: {} }));
 vi.mock('../models/DailyChallengeScore.js', () => ({ default: {} }));
 vi.mock('../models/DailyLeaderboard.js', () => ({ default: {} }));
-vi.mock('../api/dailyChallenge/results.js', () => ({ invalidateDailyPublicCache: () => {} }));
+vi.mock('../endpoints/dailyChallenge/results.js', () => ({ invalidateDailyPublicCache: () => {} }));
 vi.mock('../serverUtils/bannedIdentities.js', () => ({ addBannedIdentity: async () => {}, removeBannedIdentity: async () => {} }));
 vi.mock('../serverUtils/eloRefunds.js', () => ({ refundEloToOpponents: async () => null, refundEloForReportedGames: async () => null }));
 vi.mock('../serverUtils/cacheBus.js', () => ({ syncedClearCache: (k) => db.cleared.push(k) }));

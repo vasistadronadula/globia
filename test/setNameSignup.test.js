@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const db = vi.hoisted(() => ({ users: [] }));
 
 vi.mock('discord-webhook-node', () => ({ Webhook: class {} }));
-vi.mock('../api/publicAccount.js', () => ({ USERNAME_CHANGE_COOLDOWN: 30 * 24 * 60 * 60 * 1000 }));
+vi.mock('../endpoints/publicAccount.js', () => ({ USERNAME_CHANGE_COOLDOWN: 30 * 24 * 60 * 60 * 1000 }));
 vi.mock('../models/Map.js', () => ({ default: { find: async () => [] } }));
 vi.mock('../serverUtils/cacheBus.js', () => ({ syncedClearCache: () => {} }));
 vi.mock('../serverUtils/syncForumUser.js', () => ({ syncForumUser: () => {} }));

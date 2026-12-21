@@ -11,6 +11,7 @@ import { isCrazyGamesHost } from "@/components/utils/getPlatform";
 export const initialMultiplayerState = {
   connected: false,
   connecting: false,
+  wsDisabled: false,
   verified: false,
   gameQueued: false,
   inGame: false,
@@ -323,6 +324,18 @@ export function MultiplayerProvider({ children }) {
     // a loop that is already running never sees `ws` change under it.
     if (multiplayerState.connected) return;
     if (window.dontReconnect) return;
+
+    const wsUrl = clientConfig().websocketUrl;
+    if (!wsUrl) {
+      setMultiplayerState((prev) => ({
+        ...prev,
+        connected: false,
+        connecting: false,
+        error: true,
+        wsDisabled: true,
+      }));
+      return;
+    }
 
     let cancelled = false;
 
