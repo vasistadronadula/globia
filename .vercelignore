@@ -18,6 +18,7 @@
 /mapgens/
 /research/
 /docs/
+/api/
 /ws/
 /cron.js
 /server.js
