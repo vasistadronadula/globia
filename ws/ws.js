@@ -198,7 +198,7 @@ fs.readFileSync('public/Crazygames_profanity_filter.txt', 'utf8').split(/\r?\n/)
 const dev = process.env.NODE_ENV !== 'production'
 const local2v2Bots = dev && BOTS_ENABLED && process.env.LOCAL_2V2_BOTS === 'true';
 const instant2v2 = BOTS_INSTANT || local2v2Bots;
-const port = process.env.WS_PORT || 3002;
+const port = Number(process.env.PORT || process.env.WS_PORT || 3002);
 
 // accountId -> { id: opponentAccountId, at } (prevents the same matchup twice
 // in a row). `at` is wall-clock and is used ONLY by the sweep below; it is
@@ -625,27 +625,29 @@ function currentDate() {
 let allLocations = [{"lat":59.94945834525827,"long":10.74877784715781,"country":"NO","heading":222},{"lat":-22.41504758873939,"long":-42.95073348255873,"country":"BR","heading":323},{"lat":7.117061549697593,"long":6.737664188991607,"country":"NG","heading":37},{"lat":43.11066098012346,"long":141.5910123338441,"country":"JP","heading":326},{"lat":49.88659404088488,"long":-99.9475096434099,"country":"CA","heading":271},{"lat":46.720999413096,"long":19.86240516067642,"country":"HU","heading":291}];
 
 const generateMainLocations = async () => {
-  try {
-  fetch('http://localhost:3003/allCountries.json').then(async (res) => {
-    const data = await res.json();
-    if(data.locations && Array.isArray(data.locations) && data.locations.length > 0) {
-      allLocations = data.locations;
-
-    } else {
-      console.error('Failed to load locations', currentDate);
-      if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
+  const allCountriesUrl = process.env.ALL_COUNTRIES_URL
+    || (process.env.API_URL ? `${process.env.API_URL.replace(/\/$/, '')}/allCountries.json` : 'http://localhost:3003/allCountries.json');
+  const seedFromArbitrary = () => {
+    if (allLocations.length <= 100 && Array.isArray(arbitraryWorld) && arbitraryWorld.length > 0) {
+      allLocations = sampleDistinct(arbitraryWorld, 2000).map(normalizeArbLoc);
     }
-
-  }).catch((e) => {
-    console.error('Failed to load locations', currentDate());
+  };
+  try {
+    const res = await fetch(allCountriesUrl);
+    const data = await res.json();
+    if (data?.locations && Array.isArray(data.locations) && data.locations.length > 0) {
+      allLocations = data.locations;
+      return;
+    }
+    seedFromArbitrary();
     if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
-  });
-} catch(e) {
-  console.error('Failed to load locations', currentDate());
-  if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
-}
-
-
+  } catch (e) {
+    seedFromArbitrary();
+    if (allLocations.length <= 100) {
+      console.error('Failed to load locations', currentDate());
+      setTimeout(generateMainLocations, 2000);
+    }
+  }
 };
 
 setTimeout(generateMainLocations, 2000);

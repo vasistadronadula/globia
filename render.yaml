@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: globia-ws
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile --prod
+    startCommand: pnpm run start-ws
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: UWS_HTTP_MAX_HEADERS_SIZE
+        value: "16384"
+      - key: ALLOW_REMATCH
+        value: "true"
+      - key: API_URL
+        value: https://globia-sigma.vercel.app
+      - key: ALL_COUNTRIES_URL
+        value: https://globia-sigma.vercel.app/allCountries.json
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: MAINTENANCE_SECRET
+        sync: false
+      - key: DAILY_SECRET
+        sync: false

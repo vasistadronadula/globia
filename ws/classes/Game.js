@@ -1926,7 +1926,8 @@ export default class Game {
     let loc;
       this.maxDist = countryMaxDists[this.location] || 20000;
       this.extent = officialCountryMaps.find((c) => c.countryCode === this.location)?.extent || null;
-      let data = await fetch('http://localhost:3001/countryLocations/'+this.location, {
+      const apiBase = (process.env.API_URL || process.env.PUBLIC_API_ORIGIN || 'http://localhost:3001').replace(/\/$/, '');
+      let data = await fetch(`${apiBase}/countryLocations/${this.location}`, {
         headers: {
           'Content-Type': 'application/json'
         },
