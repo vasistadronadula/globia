@@ -109,7 +109,10 @@ export default function ChinaPage({ seedLocations }) {
 }
 
 export async function getStaticProps() {
-  const rows = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'china-baidu.json'), 'utf8'));
+  const chinaDataPath = path.join(process.cwd(), 'data', 'china-baidu.json');
+  const rows = fs.existsSync(chinaDataPath)
+    ? JSON.parse(fs.readFileSync(chinaDataPath, 'utf8'))
+    : [];
   const seedLocations = [];
   const taken = new Set();
   while (seedLocations.length < Math.min(SEED_SAMPLE, rows.length)) {
