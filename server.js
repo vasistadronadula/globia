@@ -315,13 +315,18 @@ function updateTotalCache() {
     if(data.ready && data.locations.length > 0) {
       setAllCountriesCache(data.locations);
       console.log('Updated allCountriesCache', currentDate(), allCountriesCache.length);
+    } else if (allCountriesCache.length <= 100) {
+      setTimeout(updateTotalCache, 2000);
     }
   })
   .catch(error => {
     console.error('Error fetching allCountries.json', currentDate());
+    if (allCountriesCache.length <= 100) {
+      setTimeout(updateTotalCache, 2000);
+    }
   });
 }
-safeInterval('totalCache', 60 * 1000, () => {
+safeInterval('totalCache', 15 * 1000, () => {
   updateTotalCache();
 });
 setTimeout(() => {
@@ -329,12 +334,8 @@ setTimeout(() => {
 }, 2000);
 
 app.get('/allCountries.json', (req, res) => {
-    // 60s, matching /countryLocations and cron's 60s resample of the world
-    // pool. At 600s the CDN and the browser pinned ONE 2,000-location slice per
-    // player for ten minutes, so every game started in that window drew from
-    // the same 2,000 spots out of 147,542. That is where "the World map keeps
-    // repeating" came from.
-    res.set('Cache-Control', 'public, max-age=60, s-maxage=60');
+    // Revalidate immediately in browsers while allowing brief shared cache & 15s live pool turnover
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=15');
     res.set('Vary', 'Accept-Encoding');
     res.type('application/json');
 
@@ -374,18 +375,14 @@ for (const country of countries) {
   countryLocations[country] = [];
 }
 app.get('/countryLocations/:country', (req, res) => {
-  // 60s only: cron rotates the served window every 30s and this route's own
-  // in-memory cache is 60s. A longer CDN/browser TTL pins one 2000-location
-  // slice for every game a player starts in that window, which is where the
-  // "country maps keep repeating" reports came from.
-  res.set('Cache-Control', 'public, max-age=60, s-maxage=60');
+  res.set('Cache-Control', 'public, max-age=0, s-maxage=15');
 
   if(!countryLocations[req.params.country]) {
     return res.status(404).json({ message: 'Country not found' });
   }
 
-  if(countryLocations[req.params.country].cacheUpdate && Date.now() - countryLocations[req.params.country].cacheUpdate < 60 * 1000) {
-    return res.json({ ready: countryLocations[req.params.country].locations.length>0, locations: countryLocations[req.params.country].locations });
+  if(countryLocations[req.params.country].cacheUpdate && Date.now() - countryLocations[req.params.country].cacheUpdate < 15 * 1000) {
+    return res.json({ ready: countryLocations[req.params.country].locations.length>0, locations: shuffle([...countryLocations[req.params.country].locations]) });
   } else {
 
     if( rawOverrides[req.params.country]) {

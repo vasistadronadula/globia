@@ -3,8 +3,10 @@ import { Loader } from '@googlemaps/js-api-loader';
 import findCountry from './findCountry';
 import continentFromCode from '@/components/utils/continentFromCode';
 import { getRandomPointInCountry } from '@/components/randomLoc';
+import { seenLocs } from '@/components/utils/seenLocations';
+import { locKey } from '@/shared/locations/repeatGuard.js';
 const loader = new Loader({
-  apiKey: "",
+  apiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
   version: "weekly",
   libraries: ["places"]
 });
@@ -117,11 +119,18 @@ export default async function findLatLongRandom(gameOptions) {
   const requireKnownCountry = !!gameOptions?.requireKnownCountry;
   const requireKnownContinent = !!gameOptions?.requireKnownContinent;
   console.log("[PERF] findLatLongRandom started (requireKnownCountry:", requireKnownCountry, "requireKnownContinent:", requireKnownContinent, ")");
+  const seenSet = new Set(seenLocs());
   let attempts = 0;
+  let seenSkips = 0;
   while (true) {
     attempts++;
     const data = await generateLatLong(gameOptions.location, { requireKnownCountry, requireKnownContinent });
     if (data && !data.__fatal) {
+      const k = locKey(data);
+      if (k && seenSet.has(k) && seenSkips < 8) {
+        seenSkips++;
+        continue;
+      }
       console.log(`[PERF] findLatLongRandom completed in ${(performance.now() - totalStartTime).toFixed(2)}ms (${attempts} attempts)`);
       return data;
     }

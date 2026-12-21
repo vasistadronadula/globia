@@ -633,13 +633,16 @@ const generateMainLocations = async () => {
 
     } else {
       console.error('Failed to load locations', currentDate);
+      if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
     }
 
   }).catch((e) => {
     console.error('Failed to load locations', currentDate());
+    if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
   });
 } catch(e) {
   console.error('Failed to load locations', currentDate());
+  if (allLocations.length <= 100) setTimeout(generateMainLocations, 2000);
 }
 
 

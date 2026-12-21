@@ -991,6 +991,32 @@ let allCountriesCache = [];
 let lastAllCountriesCacheUpdate = 0;
 let isCacheUpdating = false;
 
+const sampleAllCountries = (limit = 2000) => {
+  const totalLocs = mainWorld.length;
+  if (totalLocs === 0) return [];
+  const neededLocs = Math.min(limit, totalLocs);
+  const indexes = new Set();
+
+  while (indexes.size < neededLocs) {
+    indexes.add(Math.floor(Math.random() * totalLocs));
+  }
+
+  const locations = [];
+  for (const index of indexes) {
+    try {
+      const { lat, lng, country, heading, pitch, panoId } = mainWorld[index];
+      const entry = { lat, long: lng, country };
+      if (heading !== undefined && heading !== null) entry.heading = heading;
+      if (pitch !== undefined && pitch !== null) entry.pitch = pitch;
+      if (panoId) entry.panoId = panoId;
+      locations.push(entry);
+    } catch (error) {
+      console.error('Error looking up country', error, index);
+    }
+  }
+  return locations;
+};
+
 // Background function to update allCountries cache
 const updateAllCountriesCache = async () => {
   if (isCacheUpdating) {
@@ -1002,30 +1028,8 @@ const updateAllCountriesCache = async () => {
   console.log('[CACHE] Starting allCountries cache update...');
 
   try {
-    // Pick 2k locations randomly from mainWorld, prevent duplicates
-    const totalLocs = mainWorld.length;
-    const neededLocs = 2000;
-    const indexes = new Set();
-
-    while (indexes.size < neededLocs) {
-      indexes.add(Math.floor(Math.random() * totalLocs));
-    }
-
-    const locations = [];
-    for (const index of indexes) {
-      try {
-        const { lat, lng, country, heading, pitch, panoId } = mainWorld[index];
-        const entry = { lat, long: lng, country };
-        if (heading !== undefined && heading !== null) entry.heading = heading;
-        if (pitch !== undefined && pitch !== null) entry.pitch = pitch;
-        if (panoId) entry.panoId = panoId;
-        locations.push(entry);
-      } catch (error) {
-        console.error('Error looking up country', error, index);
-      }
-    }
-
-    console.log(`[CACHE] Generated ${locations.length} locations from mainWorld which has ${totalLocs} total locations.`);
+    const locations = sampleAllCountries(2000);
+    console.log(`[CACHE] Generated ${locations.length} locations from mainWorld which has ${mainWorld.length} total locations.`);
     allCountriesCache = locations;
     lastAllCountriesCacheUpdate = Date.now();
   } catch (error) {
@@ -1035,28 +1039,28 @@ const updateAllCountriesCache = async () => {
   }
 };
 
-// Background cache updater - runs every 60 seconds
+// Background cache updater - runs every 15 seconds
 const startAllCountriesCacheUpdater = () => {
   // Initial cache generation
   updateAllCountriesCache();
 
-  // Set up recurring updates every 60 seconds
-  safeInterval('allCountriesCache', 60 * 1000, () => {
+  // Set up recurring updates every 15 seconds
+  safeInterval('allCountriesCache', 15 * 1000, () => {
     updateAllCountriesCache();
   });
 
-  console.log('[CACHE] AllCountries cache updater started - updates every 60 seconds');
+  console.log('[CACHE] AllCountries cache updater started - updates every 15 seconds');
 };
 
 // Start the background cache updater
 startAllCountriesCacheUpdater();
 
-// Instant endpoint that just returns the latest cache
+// Fresh random sample on every fetch so API & WS servers never pull identical slices
 app.get('/allCountries.json', (req, res) => {
-  // Always return the current cache instantly - no generation during request
+  const locations = mainWorld.length > 0 ? sampleAllCountries(2000) : allCountriesCache.slice();
   return res.json({
-    ready: allCountriesCache.length > 0,
-    locations: allCountriesCache.slice() // Return a copy to avoid mutation
+    ready: locations.length > 0,
+    locations,
   });
 });
 
@@ -1065,9 +1069,10 @@ app.get('/countryLocations/:country', (req, res) => {
   if (!countryLocations[country]) {
     return res.status(404).json({ message: 'Country not found' });
   }
-  return res.json({ ready:
-    countryLocations[country].length > 0,
-     locations: countryLocations[country] });
+  return res.json({
+    ready: countryLocations[country].length > 0,
+    locations: shuffle([...countryLocations[country]]),
+  });
 });
 
 // Endpoint for /clueCountries.json (stub - clue locations not implemented in cron.js)

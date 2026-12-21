@@ -57,9 +57,31 @@ describe('verifyStreetView helpers', () => {
     expect(location).toMatchObject({
       lat: 35.68951,
       long: 139.69172,
+      sourceLat: 35.6895,
+      sourceLong: 139.6917,
       country: 'JP',
       verifiedPanoId: 'OFFICIAL_PANO_99',
     });
     expect(remaining).toHaveLength(0);
+  });
+
+  it('skips already-seen locations by either pool or snapped coordinates', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_MAPS_API_KEY', '');
+    const pool = [
+      { lat: 48.8566, long: 2.3522, country: 'FR' },
+      { lat: 35.6895, long: 139.6917, country: 'JP' },
+    ];
+    const { locKey } = await import('../shared/locations/repeatGuard.js');
+    const seenIds = new Set([locKey(pool[0])]);
+
+    const { location, remaining } = await pickVerifiedLocation(pool, {
+      sequential: true,
+      seenIds,
+      requireOfficial: true,
+    });
+
+    expect(location.country).toBe('JP');
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0].country).toBe('FR');
   });
 });

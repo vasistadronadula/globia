@@ -4925,7 +4925,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     (gameOptions.location === "all") ? `/${window?.learnMode ? 'clue' : 'all'}Countries.json` :
                     gameOptions.countryMap && gameOptions.official ? `/countryLocations/${gameOptions.countryMap}` :
                         `/mapLocations/${gameOptions.location}`);
-                fetch(url).then((res) => {
+                fetch(url, { cache: 'no-store' }).then((res) => {
                     return res.json();
                 }).then((data) => {
                     if (!isCurrentLocationLoad()) return;
@@ -4946,6 +4946,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                         // least-recently-seen rather than starving, so a
                         // player's history never has to be wiped to make room.
                         const official = isOfficialMap(gameOptions);
+                        const seenSet = official ? new Set(seenLocs()) : null;
                         const pool = official
                             ? orderByFreshness(data.locations, seenLocs())
                             : shuffle(data.locations);
@@ -4964,6 +4965,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                             const { location: chosen, remaining } = await pickVerifiedLocation(pool, {
                                 sequential: official,
                                 avoidLatLong: latLong,
+                                seenIds: seenSet,
                                 requireOfficial: official,
                             });
                             if (!isCurrentLocationLoad() || !chosen) return;
@@ -5024,6 +5026,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     pickVerifiedLocation(poolSnapshot, {
                         sequential: official,
                         avoidLatLong: latLong,
+                        seenIds: official ? new Set(seenLocs()) : null,
                         requireOfficial: official,
                     }).then(({ location: chosen, remaining }) => {
                         if (!isCurrentLocationLoad()) return;
@@ -5062,6 +5065,9 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
         } else if (!isOfficialMap(gameOptions)) return;
 
         markSeenLoc(latLong);
+        if (latLong.sourceLat != null && latLong.sourceLong != null) {
+            markSeenLoc({ lat: latLong.sourceLat, long: latLong.sourceLong });
+        }
     }, [latLong]);
 
     // Generate country/continent options when location or submode changes in country guesser mode.
@@ -5698,12 +5704,19 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
             // already out of it: reserve one and drop just that one.
             const remaining = allLocsArrayRef.current || [];
 
-            const take = (loc) => {
+            const take = (loc, nextRemaining = null) => {
                 if (cancelled || !loc) return;
                 reservedNextLocRef.current = loc;
-                setAllLocsArray((prev) =>
-                    (prev || []).filter((l) => l.lat !== loc.lat || l.long !== loc.long)
-                );
+                if (Array.isArray(nextRemaining)) {
+                    setAllLocsArray(nextRemaining);
+                } else {
+                    setAllLocsArray((prev) =>
+                        (prev || []).filter((l) => (
+                            (l.lat !== loc.lat || l.long !== loc.long)
+                            && (loc.sourceLat == null || l.lat !== loc.sourceLat || l.long !== loc.sourceLong)
+                        ))
+                    );
+                }
                 beginSpPanoPreload(loc, `sp:${loc.lat},${loc.long}`);
             };
 
@@ -5719,10 +5732,11 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 pickVerifiedLocation(remaining, {
                     sequential: official,
                     avoidLatLong: latLong,
+                    seenIds: official ? new Set(seenLocs()) : null,
                     requireOfficial: official,
-                }).then(({ location: verified }) => {
+                }).then(({ location: verified, remaining: nextRemaining }) => {
                     if (cancelled || !verified) return;
-                    take(verified);
+                    take(verified, nextRemaining);
                 }).catch(() => {});
                 return;
             }
