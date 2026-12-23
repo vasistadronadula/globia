@@ -84,14 +84,8 @@ export default function Navbar({ maintenance, joinCodePress, inCrazyGames, inGam
             <div inert={!shown || undefined} className={`navbar ${shown ? "" : "hidden"} ${screen == "home" ? "": "navbarColor"} ${screen === "onboarding" ? "onboarding" : ""}`}>
                 <div className={`nonHome ${screen === 'home' ? '' : 'shown'}`}>
                     {!mapModalOpen && (
-                      <h1 className="navbar__title desktop" onClick={onNavbarPress} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <h1 className="navbar__title" onClick={onNavbarPress}>
                         <GlobiaLogo size={22} />
-                        <span>Globia</span>
-                      </h1>
-                    )}
-                    {!mapModalOpen && (
-                      <h1 className="navbar__title mobile" onClick={onNavbarPress} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <GlobiaLogo size={20} />
                         <span>Globia</span>
                       </h1>
                     )}

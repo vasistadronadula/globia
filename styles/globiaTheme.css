@@ -804,13 +804,11 @@ body::before {
   box-shadow: 0 10px 26px rgba(2, 8, 23, 0.56) !important;
 }
 
-.navbar__title.desktop {
-  font-size: 1.12rem !important;
-  margin: 0 !important;
-}
-
-.navbar__title.mobile {
-  font-size: 0.98rem !important;
+.navbar__title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-size: clamp(0.96rem, 1.8vw, 1.12rem) !important;
   margin: 0 !important;
 }
 
