@@ -336,6 +336,7 @@ body::before {
   aspect-ratio: auto !important;
   width: auto !important;
   min-width: 0 !important;
+  min-height: 0 !important;
   height: 32px !important;
   padding: 0 14px !important;
   border-radius: 999px !important;
@@ -2488,6 +2489,7 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
   --shopWell: rgba(2, 8, 23, 0.94);
   display: flex !important;
   flex-direction: column !important;
+  align-items: stretch !important;
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -2496,12 +2498,15 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
   margin: 0 !important;
   padding: 0 !important;
   gap: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .gb-studio-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
   gap: 12px;
   padding: 10px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
@@ -2619,11 +2624,13 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 
 .gb-studio-body {
   flex: 1 1 0;
+  width: 100%;
   min-height: 0;
   display: grid;
   grid-template-columns: 262px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .gb-studio-rail {
@@ -2823,8 +2830,9 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 }
 
 .gb-shop-shell .shop__grid {
-  --shopCardMin: 152px;
-  gap: 9px !important;
+  --shopCardMin: 164px;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--shopCardMin), 100%), 1fr)) !important;
+  gap: 10px !important;
 }
 
 .gb-shop-shell .shopCard {
@@ -2847,11 +2855,11 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 }
 
 .gb-shop-shell .shop__grid--background {
-  --shopCardMin: 162px;
+  --shopCardMin: 180px;
 }
 
 .gb-shop-shell .shop__grid--glow {
-  --shopCardMin: 208px;
+  --shopCardMin: 196px;
 }
 
 .gb-shop-shell .shopPrevSlot--glow .shopPrev {
@@ -2860,13 +2868,18 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 }
 
 .gb-shop-shell .shopPrev--glow {
-  padding: 10px 10px !important;
+  padding: 10px 12px !important;
 }
 
 .gb-shop-shell .shopPrev__name {
-  font-size: 1.2rem !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  text-align: center !important;
+  font-size: clamp(0.98rem, 1.4vw, 1.24rem) !important;
   line-height: 1.25 !important;
-  padding-inline: 20px !important;
 }
 
 .gb-shop-shell .shop__grid--marker {
@@ -2924,46 +2937,77 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 
 @media (max-width: 820px) {
   .gb-studio-head {
-    padding: 8px 10px;
+    padding: 9px 12px;
   }
 
   .gb-studio-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .gb-studio-rail {
+    flex-shrink: 0;
     border-right: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 10px 12px;
     overflow: visible;
+  }
+
+  .gb-loadout-stage {
+    height: 102px;
   }
 
   .gb-loadout-slots {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .gb-shop-shell .shopMain {
     grid-column: auto !important;
     display: block !important;
+    flex: 0 0 auto !important;
     overflow-y: visible !important;
     height: auto !important;
-    padding: 12px !important;
+    padding: 10px 12px 24px !important;
+  }
+
+  .gb-shop-shell .shop__grid--background {
+    --shopCardMin: 148px;
   }
 
   .gb-shop-shell .shop__grid--glow {
-    --shopCardMin: 190px;
+    --shopCardMin: 152px;
+  }
+
+  .gb-shop-shell .shop__grid--marker {
+    --shopCardMin: 132px;
+  }
+
+  .gb-shop-shell .shop__grid--emote {
+    --shopCardMin: 92px;
+  }
+
+  .gb-shop-shell .shop__wheelCells {
+    grid-template-columns: repeat(4, 44px) !important;
+    margin: 0 auto !important;
   }
 }
 
 @media (max-width: 520px) {
-  .gb-shop-shell .shop__wheelCells {
-    grid-template-columns: repeat(4, 44px) !important;
+  .gb-studio-title {
+    font-size: 0.92rem;
   }
 
-  .gb-loadout-slots {
-    grid-template-columns: 1fr;
+  .gb-studio-close {
+    padding: 5px 11px;
+    font-size: 0.72rem;
+  }
+
+  .gb-shop-shell .shop__wheelCells {
+    grid-template-columns: repeat(4, 44px) !important;
   }
 
   .shopCustomPanel__upload,
@@ -4775,7 +4819,7 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
     right: auto !important;
     transform: translateX(-50%) !important;
     width: min(420px, calc(100vw - 20px)) !important;
-    bottom: max(50px, calc(env(safe-area-inset-bottom) + 46px)) !important;
+    bottom: max(58px, calc(env(safe-area-inset-bottom) + 54px)) !important;
     padding: 0 !important;
   }
 
@@ -4836,9 +4880,10 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
     flex: 1 1 auto;
     min-width: 0;
     max-width: none;
-    height: 50px;
-    padding: 6px 10px 6px 7px;
+    height: 48px;
+    padding: 5px 10px 5px 7px;
     border-radius: 14px;
+    line-height: 1.15;
   }
 
   .gb-ff-modeTrigger__ico {
@@ -4847,14 +4892,19 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
     font-size: 1.04rem;
   }
 
+  .gb-ff-modeTrigger__meta {
+    line-height: 1.15;
+  }
+
   .gb-ff-modeTrigger__name {
     font-size: 0.88rem;
+    line-height: 1.2;
   }
 
   .gb-ff-startBtn {
     flex: 0 0 124px;
     min-width: 118px;
-    height: 50px;
+    height: 48px;
     padding: 0 16px;
     border-radius: 14px;
     font-size: 0.98rem;
@@ -4872,14 +4922,23 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
 
   .footer_btns {
     width: 100%;
+    margin: 0 !important;
     justify-content: space-around !important;
     padding: 3px 6px !important;
+  }
+
+  .footer_btns .home__squarebtn.gb-footer-pill,
+  .footer_btns button.home__squarebtn.gameBtn.gb-footer-pill {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 0 10px !important;
   }
 
   .gb-social-fab {
     right: 50% !important;
     transform: translateX(50%) !important;
-    bottom: max(150px, calc(env(safe-area-inset-bottom) + 146px)) !important;
+    bottom: max(158px, calc(env(safe-area-inset-bottom) + 154px)) !important;
     min-height: 32px !important;
     padding: 4px 13px !important;
     font-size: 0.7rem !important;
@@ -4893,9 +4952,9 @@ button.gameBtn.miniMap__btn.guessBtn:not(:disabled) {
   .gb-social-box--home {
     right: 50% !important;
     transform: translateX(50%) !important;
-    bottom: max(150px, calc(env(safe-area-inset-bottom) + 146px)) !important;
+    bottom: max(158px, calc(env(safe-area-inset-bottom) + 154px)) !important;
     width: min(350px, calc(100vw - 20px)) !important;
-    height: min(340px, calc(100svh - 220px)) !important;
+    height: min(340px, calc(100svh - 224px)) !important;
     z-index: 126 !important;
   }
 
