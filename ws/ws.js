@@ -716,34 +716,25 @@ if (!process.env.DATABASE_URL) {
   }
 }
 
-// Restore the queue-wait samples a previous process collected. Best-effort by
-// design: restoreStore() turns null, garbage or a partial doc into an empty
-// store, and an empty store just means the ETA falls back to its modelled prior
-// until live samples arrive. This may never be able to stop the server booting.
+// Restore the queue-wait samples a previous process collected, install the
+// seasonal league tiers (AWAITED before opening the port), and verify
+// MIGRATION_AT concurrently so cold boots don't pay 3 sequential DB round-trips.
 if (dbEnabled) {
-  try {
-    const snap = await QueueEtaSnapshot.findOne({ key: 'ranked1v1' }).lean();
-    const restored = restoreStore(snap?.data, Date.now(), ETA_MAX_AGE_MS);
-    for (const [idx, ring] of restored.buckets) etaStore.buckets.set(idx, ring);
-    const n = [...etaStore.buckets.values()].reduce((sum, r) => sum + r.items.length, 0);
-    console.log(`[queueEta] restored ${n} wait samples across ${etaStore.buckets.size} rating buckets`);
-  } catch (e) {
-    console.error('[queueEta] snapshot restore failed, starting cold:', e?.message || e);
-  }
-
-  // Seasonal league tiers, then a periodic re-check so a mid-season re-anchor
-  // lands without a restart. AWAITED before the port opens: the strict
-  // matchmaking floor and the hard-map gate both resolve through the active tier
-  // table, so pairing on the built-in table for the first few seconds would
-  // quietly apply last season's cutoffs. Never throws — a bad doc keeps the
-  // built-in table.
-  await startLeagueConfigRefresh(safeInterval, { label: 'ws' });
-
-  // Is MIGRATION_AT actually this database's migration instant? A stale value
-  // makes pre-migration accounts placement-eligible, and a placement OVERWRITES
-  // a rating. Warns loudly, never blocks boot. This process is the one that
-  // routes players into placements, so it is the one that has to shout.
-  await checkMigrationAt('ws');
+  await Promise.all([
+    (async () => {
+      try {
+        const snap = await QueueEtaSnapshot.findOne({ key: 'ranked1v1' }).lean();
+        const restored = restoreStore(snap?.data, Date.now(), ETA_MAX_AGE_MS);
+        for (const [idx, ring] of restored.buckets) etaStore.buckets.set(idx, ring);
+        const n = [...etaStore.buckets.values()].reduce((sum, r) => sum + r.items.length, 0);
+        console.log(`[queueEta] restored ${n} wait samples across ${etaStore.buckets.size} rating buckets`);
+      } catch (e) {
+        console.error('[queueEta] snapshot restore failed, starting cold:', e?.message || e);
+      }
+    })(),
+    startLeagueConfigRefresh(safeInterval, { label: 'ws' }),
+    checkMigrationAt('ws'),
+  ]);
 }
 function log(...args) {
   console.log(new Date().toLocaleString("en-US", { timeZone: "America/Chicago" }), ...args);

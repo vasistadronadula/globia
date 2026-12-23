@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useMemo, useRef, useCal
 import { signOut } from "@/components/auth/auth";
 import initWebsocket from "@/components/utils/initWebsocket";
 import { usesPanorama } from "../../shared/modes/catalog.js";
+import { connectTimingForAttempt } from "../../shared/net/wsConnectTiming.js";
 import clientConfig from "@/clientConfig";
 import gameStorage from "@/components/utils/localStorage";
 import sendEvent from "@/components/utils/sendEvent";
@@ -357,15 +358,21 @@ export function MultiplayerProvider({ children }) {
         const maxAttempts = 50;
 
         while (currentAttempt <= maxAttempts && !newWs && !cancelled) {
+          const targetWsUrl = clientConfig().websocketUrl;
+          const { timeoutMs, retryDelayMs } = connectTimingForAttempt(
+            targetWsUrl,
+            currentAttempt,
+            !!holdRef.current
+          );
           try {
             setMultiplayerState((prev) => ({ ...prev, currentRetry: currentAttempt }));
-            newWs = await initWebsocket(clientConfig().websocketUrl, null, 5000, 0);
+            newWs = await initWebsocket(targetWsUrl, null, timeoutMs, 0);
             break;
           } catch (error) {
             if (currentAttempt < maxAttempts) {
               console.warn(`Connection attempt ${currentAttempt}/${maxAttempts} failed`, error.message);
               currentAttempt++;
-              await new Promise((resolve) => setTimeout(resolve, 5000));
+              await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
             } else {
               throw error;
             }

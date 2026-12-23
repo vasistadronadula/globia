@@ -341,7 +341,7 @@
   "multiplayerNotConnected": "No conectado al servidor",
   "multiplayerConnectionErrorMessage": "Esto puede suceder por una variedad de razones. Verifique su conexión a Internet e intente actualizar el sitio.",
   "multiplayerConnecting": "Conectarse al servidor",
-  "connectingMessage": "Conectando al servidor multijugador... (intento {{currentRetry}}/{{maxRetries}})\n\nSi esto persiste:\n• Verifica tu conexión a Internet\n• El servidor puede estar en mantenimiento o con problemas",
+  "connectingMessage": "Conectando al servidor multijugador... (intento {{currentRetry}}/{{maxRetries}})\n\nLa primera visita puede tardar 10–30s mientras el servidor despierta.\n• Solo, Desafío Diario y Quizzes ya están listos para jugar",
   "ok": "OK",
   "gameHistory": "Historia del juego",
   "totalGames": "{{count}} juegos almacenados",

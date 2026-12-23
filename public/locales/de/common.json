@@ -341,7 +341,7 @@
   "multiplayerNotConnected": "Nicht mit dem Server verbunden",
   "multiplayerConnectionErrorMessage": "Dies kann aus verschiedenen Gründen geschehen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie, die Website zu aktualisieren.",
   "multiplayerConnecting": "Verbindung zum Server herstellen",
-  "connectingMessage": "Verbindung zum Multiplayer-Server... (Versuch {{currentRetry}}/{{maxRetries}})\n\nWenn dies anhält:\n• Überprüfen Sie Ihre Internetverbindung\n• Der Server könnte gewartet werden oder Probleme haben",
+  "connectingMessage": "Verbindung zum Multiplayer-Server... (Versuch {{currentRetry}}/{{maxRetries}})\n\nBeim ersten Besuch kann es 10–30s dauern, bis der Server aufwacht.\n• Solo, Tages-Challenge und Quizze sind sofort spielbar",
   "ok": "OK",
   "gameHistory": "Spielgeschichte",
   "totalGames": "{{count}} Spiele gespeichert",
