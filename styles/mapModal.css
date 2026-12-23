@@ -174,13 +174,13 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: linear-gradient(180deg, rgba(15, 30, 20, 0.96) 0%, rgba(15, 30, 20, 0.92) 100%);
-  padding: 20px 0 10px;
-  margin: 0 -20px 20px;
-  padding-left: 20px;
-  padding-right: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(180deg, rgba(7, 21, 47, 0.95) 0%, rgba(2, 8, 23, 0.92) 100%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  padding: 14px 18px 10px;
+  margin: 0 -20px 16px;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.16);
+  box-shadow: 0 8px 24px rgba(2, 8, 23, 0.42);
   border-top-left-radius: var(--map-border-radius);
   border-top-right-radius: var(--map-border-radius);
 }
@@ -350,8 +350,8 @@
 
 /* The popup list renders on the OS sheet — keep it legible on both themes */
 .sv-mode-select option {
-  background: #14411a;
-  color: white;
+  background: #07152F;
+  color: #F8FAFC;
 }
 
 .map-option-timer {
@@ -1030,34 +1030,39 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .mapView {
-    padding: 0 16px 80px;
+    padding: 12px 12px 72px;
   }
 
   .map-sticky-header {
-    padding: 16px 0 8px;
-    margin: -16px -16px 16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding: 10px 12px 8px;
+    margin: -12px -12px 12px;
   }
 
   .map-header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
-
-  .map-header-left {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
     justify-content: space-between;
   }
 
+  .map-header-left {
+    justify-content: flex-start;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .map-title {
-    font-size: 2rem;
+    font-size: clamp(1.2rem, 4.6vw, 1.55rem);
   }
 
   .map-options {
-    flex-direction: column;
-    gap: 16px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
+    justify-content: flex-start;
   }
 
   .map-section-title {

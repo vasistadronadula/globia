@@ -20,8 +20,9 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 80% 55% at 18% 18%, rgba(56, 189, 248, 0.16), transparent 56%),
-    linear-gradient(180deg, rgba(4, 11, 22, 0.56) 0%, rgba(7, 36, 78, 0.64) 100%);
+    radial-gradient(ellipse 80% 55% at 18% 18%, rgba(37, 99, 235, 0.22), transparent 56%),
+    radial-gradient(ellipse 70% 50% at 82% 78%, rgba(147, 197, 253, 0.12), transparent 54%),
+    linear-gradient(180deg, rgba(2, 8, 23, 0.68) 0%, rgba(7, 21, 47, 0.82) 100%);
   pointer-events: none;
 }
 
@@ -298,33 +299,35 @@
   gap: 12px;
 }
 
-/* The page's one strong action, in the home screen's CTA green. */
+/* The page's one strong action, aligned with Globia high-contrast white CTA. */
 .play {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-width: 280px;
-  padding: 18px 48px;
-  border: 1.5px solid #56d364;
-  border-radius: 16px;
-  background: #3fb950;
-  color: #fff;
-  font-size: 1.6rem;
+  gap: 12px;
+  min-width: 240px;
+  padding: 15px 38px;
+  border: 1.5px solid #FFFFFF;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E0ECFF 100%);
+  color: #041029;
+  font-family: "Chakra Petch", "Exo 2", sans-serif;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.03em;
+  box-shadow: 0 12px 32px rgba(2, 8, 23, 0.55), 0 0 24px rgba(147, 197, 253, 0.35), inset 0 1px 0 #FFFFFF;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.2s;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .play svg {
-  font-size: 0.75em;
+  font-size: 0.78em;
 }
 
 .play:hover {
-  background: #4cc85d;
+  background: #FFFFFF;
   transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(37, 99, 235, 0.45), inset 0 1px 0 #FFFFFF;
 }
 
 .play:active,

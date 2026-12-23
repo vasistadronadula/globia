@@ -6676,6 +6676,15 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                                 <source src={asset("/earth-rotating.mp4")} type="video/mp4" />
                             </video>
                         )}
+                        {onboardingCompleted === true && (
+                            <div className={`gb-top-brand ${navSlideOut ? 'g2_slide_out' : ''}`}>
+                                <span className="gb-brand-orb" aria-hidden="true" />
+                                <div className="gb-deck-titles">
+                                    <span className="home__title g2_nav_title wg_font">Globia</span>
+                                    <span className="gb-deck-tag">Global Geography Arena</span>
+                                </div>
+                            </div>
+                        )}
                         <div className={`g2_nav_ui ${keepNavWash ? 'g2_keep_wash' : ''} ${navSlideOut ? 'g2_slide_out' : ''} ${onboardingCompleted !== true ? 'hide' : ''}`} >
 
 

@@ -68,17 +68,17 @@ export default function SocialPanel({
   const wsDisabled = !!multiplayerState?.wsDisabled;
   const connected = !!(multiplayerState?.connected && multiplayerState?.verified);
 
-  // Desktop home starts expanded on wide screens, collapsed on compact/mobile.
+  // Wide desktop starts expanded; standard laptops/mobile keep it as a compact dock pill.
   const [expanded, setExpanded] = useState(() => {
     if (variant === 'lobby') return true;
     if (typeof window === 'undefined') return false;
-    return window.innerWidth >= 1060 && window.innerHeight >= 640;
+    return window.innerWidth >= 1400 && window.innerHeight >= 700;
   });
 
   useEffect(() => {
     if (variant !== 'home' || typeof window === 'undefined') return undefined;
     const onResize = () => {
-      if (window.innerWidth < 1060 || window.innerHeight < 640) {
+      if (window.innerWidth < 1400 || window.innerHeight < 700) {
         setExpanded(false);
       }
     };
