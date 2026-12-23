@@ -44,8 +44,9 @@ export default function MapsPage({ }) {
         <div className="maps-page" style={styles.page}>
             <Head>
                 <title>{`${text("communityMaps")} - Globia`}</title>
-                <meta name="description" content="Browse community-made maps for Globia, a free GeoGuessr alternative. Play countries, cities and themed challenges, or create your own map." />
-                {isMainSite && <link rel="canonical" href="https://www.worldguessr.com/maps" />}
+                <meta name="description" content="Browse community-made geography maps on Globia. Play countries, cities, and themed Street View challenges, or create and share your own map free." />
+                {isMainSite && <link rel="canonical" href="https://globia-sigma.vercel.app/maps" />}
+                <link rel="icon" type="image/svg+xml" href={asset("/icon.svg")} />
                 <link rel="icon" type="image/x-icon" href={asset("/icon.ico")} />
                 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
             </Head>

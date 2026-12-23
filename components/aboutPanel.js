@@ -1,9 +1,7 @@
 import {
-  APP_STORE_URL,
   FEATURED_MAPS,
   GITHUB_URL,
   PLAY_STORE_RATING,
-  PLAY_STORE_URL,
 } from "@/lib/aboutContent";
 import AboutSections from "@/components/aboutSections";
 import { useMapCount, formatMapCount } from "@/lib/mapCount";
@@ -87,8 +85,6 @@ export default function AboutPanel({ content, open, onClose, text }) {
         {content.showLinks && (
           <p className="aboutPanel__links">
             <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
-            <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Google Play</a>
-            <a href={APP_STORE_URL} target="_blank" rel="noreferrer">App Store</a>
           </p>
         )}
       </div>

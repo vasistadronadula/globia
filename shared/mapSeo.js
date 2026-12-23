@@ -2,7 +2,7 @@
 // pages/map.js (the hydrated page) and by workers/seo-edge (the raw HTML a
 // crawler gets), so the two can never disagree. Pure: no platform APIs.
 
-export const MAP_META_TAIL = "Play it on Globia, a free GeoGuessr alternative. No account needed.";
+export const MAP_META_TAIL = "Play free on Globia — an interactive global geography guessing arena. No account needed.";
 const SNIPPET_MAX = 158;
 
 // Mirrors Globia's clean page tab convention.

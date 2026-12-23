@@ -37,10 +37,11 @@ export function getPlatform() {
         return "unknown_iframe";
       }
     } else if (
+      window.location.hostname.includes("globia") ||
       window.location.hostname === "worldguessr.com" ||
       window.location.hostname === "www.worldguessr.com"
     ) {
-      return "worldguessr";
+      return "globia";
     } else if (window.location && window.location.hostname) {
       return window.location.hostname.slice(0, 20);
     } else {

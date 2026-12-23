@@ -9,7 +9,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 const out = path.resolve("lib/mapCountBaked.json");
-const api = process.env.NEXT_PUBLIC_API_URL ? `https://${process.env.NEXT_PUBLIC_API_URL}` : "https://api.worldguessr.com";
+const api = process.env.NEXT_PUBLIC_API_URL ? `https://${process.env.NEXT_PUBLIC_API_URL}` : "";
+
+if (!api) {
+  const prev = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
+  console.log(`[mapCount] keeping baked value ${prev ? prev.count : "none"}`);
+  process.exit(0);
+}
 
 try {
   const res = await fetch(`${api}/api/map/count`, { signal: AbortSignal.timeout(10000) });

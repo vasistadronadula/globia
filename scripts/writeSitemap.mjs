@@ -10,7 +10,7 @@ import path from "node:path";
 import { QUIZ_IDS, quizShareImage } from "../components/modes/quizClient.js";
 import { quizRoutes } from "../lib/quizRoutes.js";
 
-const SITE_URL = "https://www.worldguessr.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://globia-sigma.vercel.app";
 const portal = ["NEXT_PUBLIC_COOLMATH", "NEXT_PUBLIC_POKI", "NEXT_PUBLIC_GAMEDISTRIBUTION", "NEXT_PUBLIC_6X", "NEXT_PUBLIC_SCHOOLGUESSR"]
   .some((k) => process.env[k] === "true");
 if (portal) {

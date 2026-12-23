@@ -52,7 +52,7 @@ const ENTER_DELAY_MS = 1100;
  * keep the two in sync. This modal deliberately does NOT explain the new
  * formula: it shows what happened to YOUR numbers and links out for the rest.
  */
-const ELO_FORUM_POST_URL = "https://worldguessr.forum/t/ranked-elo-is-being-rebuilt/1237";
+const ELO_FORUM_POST_URL = "/leaderboard";
 
 // Beat schedule, measured from the card appearing. Each entry is when that beat
 // becomes visible; the count-ups start with their beat.

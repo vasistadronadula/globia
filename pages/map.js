@@ -198,15 +198,16 @@ export default function MapPage({ }) {
         <meta name="description" content={
           mapData?.name
             ? mapDescription(mapData.description_short || mapFallbackShort(mapData.name, mapData.locationsCnt, mapData.countryCode ? 'Globia' : mapData.created_by))
-            : 'Explore the world on Globia, a free GeoGuessr alternative.'
+            : 'Explore real Street View locations around the world on Globia.'
         } />
         {isMainSite && mapData?.slug && (
-          <link rel="canonical" href={`https://www.worldguessr.com/map/${mapData.slug}`} />
+          <link rel="canonical" href={`https://globia-sigma.vercel.app/map/${mapData.slug}`} />
         )}
         {/* Thin maps (shared/mapSeo.js isIndexableMap) are not search results.
             The edge Worker sets this in the raw HTML; this is the rendered-DOM
             copy for crawlers that only read the page after hydration. */}
         {mapData?.name && !isIndexableMap(mapData) && <meta name="robots" content="noindex" />}
+        <link rel="icon" type="image/svg+xml" href={asset("/icon.svg")} />
         <link rel="icon" type="image/x-icon" href={asset("/icon.ico")} />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </Head>

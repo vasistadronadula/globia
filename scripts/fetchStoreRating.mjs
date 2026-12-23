@@ -17,6 +17,8 @@ const URL = "https://play.google.com/store/apps/details?id=com.codergautamyt.wor
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : null;
+console.log(`[storeRating] keeping baked value ${prev ? `${prev.value} (${prev.count})` : "none"}`);
+process.exit(0);
 
 try {
   const res = await fetch(URL, { headers: { "user-agent": UA, accept: "text/html" }, signal: AbortSignal.timeout(15000) });

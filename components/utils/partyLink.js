@@ -30,7 +30,7 @@ export function partyInviteStatus(game, is2v2 = game?.is2v2Lobby) {
 export function canShowPartyQr(inCrazyGames) {
   if (inCrazyGames || isCrazyGamesHost() || inIframe()) return false;
   const platform = getPlatform();
-  return platform === "worldguessr" ||
+  return platform === "globia" || platform === "worldguessr" ||
     (process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1", "[::1]"].includes(platform));
 }
 

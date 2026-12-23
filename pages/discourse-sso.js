@@ -110,8 +110,8 @@ export default function DiscourseSSO() {
             <div style={{ fontSize: '17px', fontWeight: 500, color: '#e8a13c' }}>
               Login failed — try again
             </div>
-            <a style={{ ...cta, background: 'none', color: '#a8b8b2', boxShadow: 'none', border: '1px solid rgba(168,184,178,0.3)', fontWeight: 500 }}
-              href="https://worldguessr.forum">Back to forum</a>
+            <a style={{ ...cta, background: 'none', color: '#93C5FD', boxShadow: 'none', border: '1px solid rgba(147,197,253,0.35)', fontWeight: 500 }}
+              href="/">Back to Globia</a>
           </>
         )}
       </div>

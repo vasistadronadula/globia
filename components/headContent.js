@@ -6,26 +6,25 @@ import { getLangFromPath } from '@/components/useTranslations';
 import { installCloseAdGuard } from '@/components/utils/closeAdGuard';
 import { loadAdStack, preloadAdStack } from '@/components/utils/adArm';
 import { loadPlaygamaBridge } from '@/components/utils/playgamaBridge';
-import { APP_STORE_URL, DISCORD_URL, GITHUB_URL, PLAY_STORE_RATING, PLAY_STORE_URL, YOUTUBE_URL } from '@/lib/aboutContent';
+import { GITHUB_URL } from '@/lib/aboutContent';
 
-// www is the canonical WorldGuessr host — every absolute social/search URL
-// must stay on it so previews and canonicals agree.
-const SITE_URL = "https://www.worldguessr.com";
+// Canonical Globia host for social cards, sitemap & canonical URLs.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://globia-sigma.vercel.app";
 const SCHOOL_URL = "https://schoolguessr.com";
 
 // Social/search preview art, keyed by brand. og:image needs ABSOLUTE URLs
 // (crawlers ignore relative ones), so never run these through asset().
 // width/height are the files' true pixel sizes — keep in sync if art changes.
 const BRANDS = {
-  worldguessr: {
+  globia: {
     siteName: "Globia",
     siteUrl: SITE_URL,
     twitterCard: "summary_large_image",
-    ogImage: { url: `${SITE_URL}/worldguessr-1200x630.png`, width: 1200, height: 630, type: "image/png" },
+    ogImage: { url: `${SITE_URL}/globia-og.png`, width: 1200, height: 630, type: "image/png" },
     // Both ratios so Google can pick the square for square search thumbnails.
     searchImages: [
-      `${SITE_URL}/worldguessr-1200x630.png`,
-      `${SITE_URL}/worldguessr_square_1200.png`,
+      `${SITE_URL}/globia-og.png`,
+      `${SITE_URL}/globia-square.png`,
     ],
   },
   schoolguessr: {
@@ -177,13 +176,12 @@ ads.js"></script>*/
   const isSchoolGuessr = process.env.NEXT_PUBLIC_SCHOOLGUESSR === "true";
   // Language homepages (/, /es, /fr, /de, /ru) are near-duplicate exports.
   // Without hreflang + self-canonicals Google clusters them and can pick a
-  // non-English one to show every searcher (it served /es with a Spanish
-  // title to English users). Main worldguessr.com only — platform builds
+  // non-English one to show every searcher. Main Globia only — platform builds
   // (Poki/CoolMath/CrazyGames/GD/SchoolGuessr/6x) live on other origins.
   const isMainSite = !isSchoolGuessr && !inCoolMathGames && !inCrazyGames && !inGameDistribution &&
     process.env.NEXT_PUBLIC_POKI !== "true" && process.env.NEXT_PUBLIC_COOLMATH !== "true" &&
     process.env.NEXT_PUBLIC_6X !== "true";
-  const brand = isSchoolGuessr ? BRANDS.schoolguessr : BRANDS.worldguessr;
+  const brand = isSchoolGuessr ? BRANDS.schoolguessr : BRANDS.globia;
   const hasPageImage = isMainSite && !canonicalOverride && !!imageOverride;
   const ogImage = hasPageImage
     ? { url: SITE_URL + imageOverride.path, alt: imageOverride.alt, width: 1280, height: 720, type: "image/jpeg" }
@@ -231,7 +229,16 @@ ads.js"></script>*/
     page panned down: top cut off, black bar at the bottom, until reload.
     The html/body touch-action rule guards against accidental page pinches. */}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-    <link rel="icon" type={isSchoolGuessr ? "image/png" : "image/x-icon"} href={asset(isSchoolGuessr ? "/schoolguessrlogo.png" : "/icon.ico")} />
+    {isSchoolGuessr ? (
+      <link rel="icon" type="image/png" href={asset("/schoolguessrlogo.png")} />
+    ) : (
+      <>
+        <link rel="icon" type="image/svg+xml" href={asset("/icon.svg")} />
+        <link rel="icon" type="image/png" sizes="512x512" href={asset("/icon.png")} />
+        <link rel="icon" type="image/x-icon" href={asset("/icon.ico")} />
+        <link rel="apple-touch-icon" href={asset("/icon.png")} />
+      </>
+    )}
 <meta name="google-site-verification" content="7s9wNJJCXTQqp6yr1GiQxREhloXKjtlbOIPTHZhtY04" />
 <meta name="yandex-verification" content="2eb7e8ef6fb55e24" />
 
@@ -314,15 +321,8 @@ ads.js"></script>*/
               playMode: ["SinglePlayer", "MultiPlayer"],
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: PLAY_STORE_RATING.value,
-                ratingCount: PLAY_STORE_RATING.count,
-                bestRating: "5",
-                worstRating: "1",
-              },
               publisher: { "@type": "Organization", name: brand.siteName, url: brand.siteUrl },
-              sameAs: [GITHUB_URL, PLAY_STORE_URL, APP_STORE_URL, DISCORD_URL, YOUTUBE_URL],
+              sameAs: [GITHUB_URL],
             }),
           }}
         />}

@@ -1,29 +1,13 @@
 import { asset } from "@/lib/basePath";
 import {
-  APP_STORE_URL,
-  DISCORD_URL,
   FEATURED_MAPS,
   GITHUB_URL,
-  PLAY_STORE_RATING,
-  PLAY_STORE_URL,
-  YOUTUBE_URL,
 } from "@/lib/aboutContent";
 import { formatMapCount } from "@/lib/mapCount";
 
-// The long-form About content: how a round works, every mode, the honest
-// GeoGuessr comparison, apps, source, community. Rendered by /about
-// (pages/about.js) and inside the homepage About panel on the English home
-// (components/aboutPanel.js). English only. `mapCount` is the accepted
-// community-map count (0 = unknown); the number is wrapped in
-// [data-map-count] so the edge Worker can rewrite it live on /about.
-
-export const FORUM_URL = "https://worldguessr.forum";
-export const SCHOOL_URL = "https://schoolguessr.com";
-// The partner who writes the daily challenge's spotting tips (the reveal card
-// in components/daily/DailyMetaCard.js credits the same site). A followed
-// link, deliberately: rel carries `noopener` for the new tab and nothing else,
-// so it is neither nofollow nor referrer-stripped and they can see the
-// traffic. Do not add `nofollow`, `ugc` or `sponsored` here.
+// The long-form About content for /about and the homepage About panel.
+export const FORUM_URL = "";
+export const SCHOOL_URL = "";
 export const GEOCOACH_URL = "https://geocoach.me";
 
 const MODES = (mapCount) => [
@@ -56,9 +40,9 @@ const COMPARE = (mapCount) => [
   ["Multiplayer", "Ranked 1v1, 2v2, unranked, private parties", "Yes, mostly in the paid tier", "wg"],
   ["Community maps", <><MapCount count={mapCount} capitalize />, free to play and free to create</>, "Yes", "wg"],
   ["Daily challenge", "Yes, no account needed", "Yes, account needed", "wg"],
-  ["Native apps", "Android and iOS", "Android and iOS"],
-  ["Source code", "Public on GitHub", "Private", "wg"],
-  ["Made by", "One independent developer and contributors", "A company"],
+  ["Apps & Web", "Full responsive web experience on desktop & mobile", "Android, iOS"],
+  ["GitHub Repo", "Public source on GitHub", "Private", "wg"],
+  ["Built for", "Speed, free multiplayer, and open exploration", "Subscription tier"],
 ];
 
 // "12,345" or "Thousands of" / "thousands of" while unknown.
@@ -134,40 +118,16 @@ export default function AboutSections({ mapCount = 0 }) {
         the other spots and guesses where they are. Public games are free.
       </p>
 
-      <h2>Apps</h2>
+      <h2>Globia Repository</h2>
       <p>
-        Globia has native apps for <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Android on Google Play</a> and
-        for <a href={APP_STORE_URL} target="_blank" rel="noreferrer">iPhone and iPad on the App Store</a>. They use the same
-        account as the website, so your rating, streaks and maps carry over. The Android app is rated {PLAY_STORE_RATING.value} out
-        of 5 from {PLAY_STORE_RATING.count.toLocaleString("en-US")} ratings.
-      </p>
-
-      <h2>Source code and license</h2>
-      <p>
-        The full source code is public at <a href={GITHUB_URL} target="_blank" rel="noreferrer">github.com/codergautam/worldguessr</a>,
-        under the PolyForm Noncommercial license. You can read how the game works, report bugs, send fixes, or run
-        your own copy for noncommercial use. The location data, the map maker, the multiplayer server and the mobile
-        apps are all in the same repository.
+        Globia is hosted on GitHub at <a href={GITHUB_URL} target="_blank" rel="noreferrer">github.com/vasistadronadula/globia</a>.
+        Anyone can explore locations, test geography skills, build community maps, and play ranked duels or private squad lobbies free.
       </p>
 
       <h2>Languages</h2>
       <p>
         The game is available in English, Spanish, French, German and Russian. Community map names and descriptions are
         in whatever language their creator wrote them in.
-      </p>
-
-      <h2>Community</h2>
-      <p>
-        Players talk on <a href={DISCORD_URL} target="_blank" rel="noreferrer">Discord</a>, share guides and meta on
-        the <a href={FORUM_URL} target="_blank" rel="noreferrer">forum</a>, and post videos on
-        the <a href={YOUTUBE_URL} target="_blank" rel="noreferrer">YouTube channel</a>. Map makers, moderators and translators
-        are all volunteers from the community.
-      </p>
-
-      <h2>For schools</h2>
-      <p>
-        <a href={SCHOOL_URL} target="_blank" rel="noreferrer">SchoolGuessr</a> is the same game with chat and user-made content
-        switched off, for classrooms that want the geography without the social features. It is free too.
       </p>
 
       <h2>Popular maps</h2>

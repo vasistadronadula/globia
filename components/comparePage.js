@@ -13,7 +13,7 @@ import { useMapCount, formatMapCount } from "@/lib/mapCount";
 // is the maintainer's record of where and is never rendered. No links to
 // competitors on the page.
 
-const SITE_URL = "https://www.worldguessr.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://globia-sigma.vercel.app";
 
 const isMainSite = process.env.NEXT_PUBLIC_POKI !== "true" &&
   process.env.NEXT_PUBLIC_COOLMATH !== "true" &&
@@ -88,7 +88,7 @@ export default function ComparePage({ data, others }) {
       dateModified: data.verifiedOn,
       image: data.hero ? [].concat(data.hero).map((f) => `${SITE_URL}${f.src}`) : undefined,
       author: { "@type": "Organization", name: "Globia", url: SITE_URL },
-      publisher: { "@type": "Organization", name: "Globia", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/worldguessr_square_1200.png` } },
+      publisher: { "@type": "Organization", name: "Globia", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/globia-square.png` } },
       about: [
         { "@type": "VideoGame", name: "Globia", url: SITE_URL },
         { "@type": "VideoGame", name: data.name },
@@ -112,8 +112,9 @@ export default function ComparePage({ data, others }) {
         <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={data.hero ? `${SITE_URL}${[].concat(data.hero)[0].src}` : `${SITE_URL}/worldguessr-1200x630.png`} />
+        <meta property="og:image" content={data.hero ? `${SITE_URL}${[].concat(data.hero)[0].src}` : `${SITE_URL}/globia-og.png`} />
         <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" type="image/svg+xml" href={asset("/icon.svg")} />
         <link rel="icon" type="image/x-icon" href={asset("/icon.ico")} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {isMainSite && jsonLd.map((node, i) => (

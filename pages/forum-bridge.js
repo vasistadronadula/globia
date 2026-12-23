@@ -25,8 +25,7 @@ export default function ForumBridge() {
     const code = new URLSearchParams(window.location.search).get('code');
 
     const goToForum = () => {
-      // /session/sso kicks off DiscourseConnect immediately — lands logged in
-      window.location.href = 'https://worldguessr.forum/session/sso';
+      window.location.href = '/';
     };
 
     if (!code) {

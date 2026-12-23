@@ -1,6 +1,6 @@
 {
-  "background_color": "#092f5f",
-  "description": "The #1 free alternative to GeoGuessr, enjoy unlimited games and play to your hearts content! Engage in the fun of discovering new places and learn geography.",
+  "background_color": "#020817",
+  "description": "Globia — an interactive 3D Earth geography arena with Street View exploration, ranked duels, team battles, quizzes, and daily challenges.",
   "dir": "ltr",
   "display": "fullscreen",
   "name": "Globia",
@@ -8,19 +8,30 @@
   "scope": "/",
   "short_name": "Globia",
   "start_url": "/",
-  "theme_color": "#164785",
+  "theme_color": "#07152F",
   "icons": [
     {
-      "src": "/icon.ico",
-      "type": "image/x-icon"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon_144x144.png",
+      "sizes": "144x144",
+      "type": "image/png"
     },
     {
       "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icon.ico",
+      "sizes": "32x32 48x48",
+      "type": "image/x-icon"
     }
   ],
-  "id": "worldguessr",
+  "id": "globia",
   "display_override": [
     "fullscreen",
     "window-controls-overlay"

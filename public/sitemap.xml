@@ -7,12 +7,12 @@
      lastmod). sitemap-maps-N.xml are 45,000-map pages from the API. -->
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://www.worldguessr.com/sitemap-pages.xml</loc>
+    <loc>https://globia-sigma.vercel.app/sitemap-pages.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.worldguessr.com/sitemap-maps-1.xml</loc>
+    <loc>https://globia-sigma.vercel.app/sitemap-maps-1.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.worldguessr.com/sitemap-maps-2.xml</loc>
+    <loc>https://globia-sigma.vercel.app/sitemap-maps-2.xml</loc>
   </sitemap>
 </sitemapindex>

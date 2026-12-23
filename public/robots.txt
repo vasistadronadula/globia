@@ -9,4 +9,4 @@ Disallow: /forum-bridge
 Disallow: /svEmbed
 Disallow: /embed/
 
-Sitemap: https://www.worldguessr.com/sitemap.xml
+Sitemap: https://globia-sigma.vercel.app/sitemap.xml

@@ -60,7 +60,7 @@ const PrivacyPolicy = () => {
       <h2>Your Rights</h2>
       <p>
         You have the right to access, update, or delete the personal information we hold about you.
-        If you wish to exercise these rights, please contact us at <Link href="mailto:support@worldguessr.com">support@worldguessr.com</Link>.
+        If you wish to exercise these rights, please contact us through your account privacy controls on <Link href="/">Globia</Link>.
       </p>
 
       <h2>Changes to This Privacy Policy</h2>
@@ -71,7 +71,7 @@ const PrivacyPolicy = () => {
 
       <h2>Contact Us</h2>
       <p>
-        If you have any questions or concerns about this Privacy Policy, or are interested in a custom partnership, please contact us at <Link href="mailto:support@worldguessr.com">support@worldguessr.com</Link>. We love to work with schools and districts to provide a fun and educational experience for students.
+        If you have any questions or concerns about this Privacy Policy, please visit <Link href="/about">About Globia</Link>. We love supporting interactive geography learning everywhere.
       </p>
     </div>
   );

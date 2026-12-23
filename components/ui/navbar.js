@@ -4,6 +4,7 @@ import AccountBtn from "./accountBtn";
 import { FaPencil } from "react-icons/fa6";
 import { useTranslation } from '@/components/useTranslations'
 import { asset } from '@/lib/basePath';
+import GlobiaLogo from "./GlobiaLogo";
 import { usesPanorama } from "@/shared/modes/catalog.js";
 import WsIcon from "../wsIcon";
 import SoundModal from "../soundModal";
@@ -82,8 +83,18 @@ export default function Navbar({ maintenance, joinCodePress, inCrazyGames, inGam
         <>
             <div inert={!shown || undefined} className={`navbar ${shown ? "" : "hidden"} ${screen == "home" ? "": "navbarColor"} ${screen === "onboarding" ? "onboarding" : ""}`}>
                 <div className={`nonHome ${screen === 'home' ? '' : 'shown'}`}>
-                    {!mapModalOpen && <h1 className="navbar__title desktop" onClick={onNavbarPress}>Globia</h1>}
-                    {!mapModalOpen && <h1 className="navbar__title mobile" onClick={onNavbarPress}>GL</h1>}
+                    {!mapModalOpen && (
+                      <h1 className="navbar__title desktop" onClick={onNavbarPress} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                        <GlobiaLogo size={22} />
+                        <span>Globia</span>
+                      </h1>
+                    )}
+                    {!mapModalOpen && (
+                      <h1 className="navbar__title mobile" onClick={onNavbarPress} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <GlobiaLogo size={20} />
+                        <span>Globia</span>
+                      </h1>
+                    )}
                     {/* Modal gates live on a visibility wrapper (same as
                         AccountBtn / friendBtn below): the back button carries
                         the shared .navBtn hudEnter entrance, and unmounting

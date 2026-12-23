@@ -96,8 +96,9 @@ export default function PendingNameChangeModal({ session, onClose, isOpen = true
     const [before, after] = text(key).split('{{name}}');
     return <>{before}<strong>{existingRequest.requestedUsername}</strong>{after}</>;
   };
-  const email = 'support@worldguessr.com';
-  const [beforeEmail, afterEmail] = text('needHelpContactSupport').split(email);
+  const email = 'support@globia.app';
+  const msg = text('needHelpContactSupport');
+  const [beforeEmail, afterEmail] = msg.includes(email) ? msg.split(email) : [msg.replace(/support@worldguessr\.com/g, ''), ''];
 
   return (
     <div style={styles.overlay}>

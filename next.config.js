@@ -88,6 +88,10 @@ const nextConfig = {
         }
         return config
     },
+    poweredByHeader: false,
+    experimental: {
+        optimizePackageImports: ['react-icons', 'react-icons/fa', 'react-icons/fa6', 'react-icons/io5', '@smastrom/react-rating', 'canvas-confetti'],
+    },
     sassOptions: {
         includePaths: [path.join(__dirname, 'styles')],
     },

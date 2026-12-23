@@ -382,7 +382,7 @@ export default function DailyResultsScreen({
       if (r.score >= 1500) return '🟡';
       return '🔴';
     }).join('');
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/daily` : 'worldguessr.com/daily';
+    const url = typeof window !== 'undefined' ? `${window.location.origin}/daily` : 'globia-sigma.vercel.app/daily';
     const shareText = `${title}\n${scoreLine}\n${emojis}\n${url}`;
     if (preferNativeShare) {
       try {

@@ -27,7 +27,7 @@ export const HIDE_ACCOUNT_UI =
 // build, so those keep the plain HIDE_ACCOUNT_UI behaviour. Same one-constant
 // rule: surfaces read this, they never re-derive the platform.
 export const ACCOUNT_SITE_URL =
-  process.env.NEXT_PUBLIC_COOLMATH === "true" ? "https://www.worldguessr.com" : null;
+  process.env.NEXT_PUBLIC_COOLMATH === "true" ? (process.env.NEXT_PUBLIC_SITE_URL || "https://globia-sigma.vercel.app") : null;
 
 // Anchor click, NOT window.open: a gesture-driven <a target="_blank"> isn't
 // popup-blocked inside the CMG iframe, whereas window.open there can be (and

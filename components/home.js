@@ -10,7 +10,7 @@ import { markStatsPending, markStatsSaved } from "@/components/utils/progression
 import 'react-responsive-modal/styles.css';
 import { useEffect, useLayoutEffect, useMemo, useState, useRef, useCallback } from "react";
 import Navbar from "@/components/ui/navbar";
-import GameUI from "@/components/gameUI";
+const GameUI = dynamic(() => import("@/components/gameUI"), { ssr: false });
 import useBlinkPhase from "@/components/blink/useBlinkPhase";
 import BlinkCountdown from "@/components/blink/BlinkCountdown";
 import { isLiveDuel, leaveConfirmation, partyEntryWarning } from "@/shared/game/leaveConfirmation";
@@ -89,14 +89,15 @@ const loadShopModal = () => {
     return shopModalImport;
 };
 const ShopModal = dynamic(loadShopModal, { ssr: false });
+import GlobiaLogo from "@/components/ui/GlobiaLogo";
 import HudCorner from "@/components/ui/hudCorner";
 import SocialPanel from "@/components/social/SocialPanel";
 import PlayerCard from "@/components/ui/playerCard";
 import AccountBtn from "@/components/ui/accountBtn";
-import EmoteReactions from "@/components/emoteReactions";
-import GameChat from "@/components/gameChat";
+const EmoteReactions = dynamic(() => import("@/components/emoteReactions"), { ssr: false });
+const GameChat = dynamic(() => import("@/components/gameChat"), { ssr: false });
 import { VoiceProvider } from "@/components/voice/VoiceProvider";
-import VoiceControls from "@/components/voice/VoiceControls";
+const VoiceControls = dynamic(() => import("@/components/voice/VoiceControls"), { ssr: false });
 import WelcomeOverlay from "@/components/welcomeOverlay";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
@@ -2154,7 +2155,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
       display: flex;
       justify-content: center;
       align-items: center;
-      background: url('https://www.worldguessr.com/street1.jpg') no-repeat center center/cover;
+      background: url('https://globia-sigma.vercel.app/earth-space.webp') no-repeat center center/cover;
       font-family: 'Arial', sans-serif;
     }
 
@@ -2199,7 +2200,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
 <body>
   <div class="container">
     <h1>Welcome to Globia!</h1>
-    <a href="https://worldguessr.com" target="_blank">
+    <a href="https://globia-sigma.vercel.app" target="_blank">
       <button class="play-button">Open in New Tab ↗</button>
     </a>
   </div>
@@ -5166,7 +5167,8 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 const storedBg = window.localStorage.getItem('wg_site_bg') || '';
                 const activeBg = inlineBg || storedBg;
                 const isCustom = !!activeBg && !activeBg.includes('earth-space.webp');
-                setShowEarthVideo(!isCustom);
+                const saveData = !!navigator?.connection?.saveData;
+                setShowEarthVideo(!isCustom && !saveData);
             } catch (e) {
                 setShowEarthVideo(true);
             }
@@ -5180,6 +5182,26 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
             window.removeEventListener('storage', syncVideo);
         };
     }, []);
+
+    // Warm key routes and GameUI chunk during browser idle time for instant navigation
+    useEffect(() => {
+        if (typeof window === 'undefined' || screen !== 'home' || onboardingCompleted !== true) return undefined;
+        if (navigator?.connection?.saveData) return undefined;
+        let cancelled = false;
+        const warm = () => {
+            if (cancelled) return;
+            import("@/components/gameUI").catch(() => {});
+            router.prefetch('/leaderboard').catch(() => {});
+            router.prefetch('/maps').catch(() => {});
+        };
+        const ric = typeof window.requestIdleCallback === 'function';
+        const id = ric ? window.requestIdleCallback(warm, { timeout: 1800 }) : window.setTimeout(warm, 1100);
+        return () => {
+            cancelled = true;
+            if (ric && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id);
+            else window.clearTimeout(id);
+        };
+    }, [screen, onboardingCompleted, router]);
 
     // ── THE TOP-RIGHT COLUMN'S TWO HOMES ──────────────────────────────────
     // It is the home screen's chrome, and it is ALSO on the matchmaking queue —
@@ -6074,7 +6096,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 descOverride={initialScreen === 'daily' ? text('dailyDescMeta') : initialScreen === 'china' ? text('chinaGuessrTagline') : initialScreen === 'countryGuesser' ? text('countryGuesserDescMeta') : modeMeta?.desc}
                 alternatePath={modeMeta?.alternatePath}
                 imageOverride={modeMeta?.image}
-                canonicalOverride={initialScreen === 'daily' ? 'https://www.worldguessr.com/daily' : initialScreen === 'china' ? 'https://www.worldguessr.com/china' : initialScreen === 'countryGuesser' ? 'https://www.worldguessr.com/country-guesser' : modeMeta?.canonical}
+                canonicalOverride={initialScreen === 'daily' ? 'https://globia-sigma.vercel.app/daily' : initialScreen === 'china' ? 'https://globia-sigma.vercel.app/china' : initialScreen === 'countryGuesser' ? 'https://globia-sigma.vercel.app/country-guesser' : modeMeta?.canonical}
                 aboutContent={staticAboutContent}
             />
 
@@ -6172,12 +6194,12 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                 && !session?.token?.pendingNameChange && !pendingNameChangeModal && (
                 <Season1NoticeModal session={session} eloNotice={session.token.eloNotice} />
             )}
-            {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && EmoteReactionsMemo}
+            {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && emotesLive && EmoteReactionsMemo}
             {/* CoolMath explicitly opted out of chat; SchoolGuessr is the
                 school build. Both are compile-time flags, so the chat chunk
                 drops out of those bundles entirely. */}
-            {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && !process.env.NEXT_PUBLIC_COOLMATH && GameChatMemo}
-            {!inWaitingLobbyScreen && (
+            {!process.env.NEXT_PUBLIC_SCHOOLGUESSR && !process.env.NEXT_PUBLIC_COOLMATH && chatLive && GameChatMemo}
+            {voiceLive && !inWaitingLobbyScreen && (
                 <VoiceControls variant="ingame" stackCount={voiceStackCount} />
             )}
             {/* draggablePercent: react-toastify only dismisses a swipe that
@@ -6783,7 +6805,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                         )}
                         {onboardingCompleted === true && (
                             <div className={`gb-top-brand ${navSlideOut ? 'g2_slide_out' : ''}`}>
-                                <span className="gb-brand-orb" aria-hidden="true" />
+                                <GlobiaLogo size={34} className="gb-brand-svg" />
                                 <div className="gb-deck-titles">
                                     <h1 className="home__title g2_nav_title wg_font">Globia</h1>
                                     <span className="gb-deck-tag">Global Geography Arena</span>
