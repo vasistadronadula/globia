@@ -100,9 +100,8 @@ import VoiceControls from "@/components/voice/VoiceControls";
 import WelcomeOverlay from "@/components/welcomeOverlay";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
-import DailyMenuItem from '@/components/daily/DailyMenuItem';
-import ModeItem from '@/components/ui/modeItem';
-import { IoCompassOutline, IoMedalOutline, IoFlashOutline, IoPeopleOutline, IoPersonAddOutline, IoLogInOutline, IoGameControllerOutline, IoFlagOutline } from 'react-icons/io5';
+import { HomeLobbyBar, HomeModeSelectorModal, useLobbyModes } from '@/components/ui/HomeLobby';
+import { IoGameControllerOutline } from 'react-icons/io5';
 import { MORE_GAMES_URL } from '@/components/utils/externalLinks';
 import msToTime from "@/components/msToTime";
 import { toast, ToastContainer } from "react-toastify";
@@ -5948,6 +5947,112 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
     const voiceStackCount = (multiplayerEmotesEnabled && !multiplayerState?.gameData?.disableEmotes && emotesLive ? 1 : 0)
         + (multiplayerChatEnabled && !multiplayerState?.gameData?.disableChat && !multiplayerState?.gameData?.hostGuest && chatLive ? 1 : 0);
 
+    const [selectedLobbyMode, setSelectedLobbyMode] = useState('singleplayer');
+    const [modePickerOpen, setModePickerOpen] = useState(false);
+
+    useEffect(() => {
+        const saved = gameStorage.getItem('globiaLobbyMode');
+        if (saved && ['singleplayer', 'daily', 'quizzes', 'ranked', '2v2', 'unranked', 'create', 'join'].includes(saved)) {
+            setSelectedLobbyMode(saved);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (screen !== 'home') setModePickerOpen(false);
+    }, [screen]);
+
+    const handleSelectLobbyMode = useCallback((modeId) => {
+        setSelectedLobbyMode(modeId);
+        gameStorage.setItem('globiaLobbyMode', modeId);
+    }, []);
+
+    const lobbyActions = {
+        singleplayer: () => {
+            if (loading) return;
+            setMiniMapShown(false);
+            navSlideOutThen(() => crazyMidgame(() => {
+                if (!hasEnteredSingleplayer.current) {
+                    hasEnteredSingleplayer.current = true;
+                    const pref = gameStorage.getItem("singleplayerDefaultMode");
+                    if (pref === "countryGuesser") {
+                        enterCountryGuessrMode("country");
+                        return;
+                    } else if (pref === "continentGuesser") {
+                        enterCountryGuessrMode("continent");
+                        return;
+                    }
+                }
+                setScreen(lastSingleplayerScreen.current || "singleplayer");
+            }));
+        },
+        daily: () => enterDailyMode(),
+        quizzes: () => {
+            if (loading) return;
+            if (showQuizzesBadge) {
+                gameStorage.setItem("quizzesSeen", "1");
+                setShowQuizzesBadge(false);
+            }
+            navSlideOutThen(() => quizScreens.openHub(), { keepWash: true });
+        },
+        ranked: () => {
+            if (!session?.token?.secret) {
+                openLoginUpsell('ranked');
+                return;
+            }
+            if (!ws || !multiplayerState?.connected) {
+                setConnectionErrorModalShown(true);
+                return;
+            }
+            navSlideOutThen(() => handleMultiplayerAction("publicDuel"), { keepCorner: true });
+        },
+        twoVTwo: () => {
+            if (show2v2Badge) {
+                gameStorage.setItem("ranked2v2Seen", "1");
+                setShow2v2Badge(false);
+            }
+            if (!session?.token?.secret) {
+                openLoginUpsell('2v2');
+                return;
+            }
+            if (!ws || !multiplayerState?.connected) {
+                setConnectionErrorModalShown(true);
+                return;
+            }
+            navSlideOutThen(() => handleMultiplayerAction("createLobby", "2v2"));
+        },
+        unranked: () => {
+            if (!ws || !multiplayerState?.connected) {
+                setConnectionErrorModalShown(true);
+                return;
+            }
+            navSlideOutThen(() => handleMultiplayerAction("unrankedDuel"), { keepCorner: true });
+        },
+        create: () => {
+            if (!ws || !multiplayerState?.connected) {
+                setConnectionErrorModalShown(true);
+                return;
+            }
+            navSlideOutThen(() => handleMultiplayerAction("createLobby", "party"));
+        },
+        join: () => {
+            if (!ws || !multiplayerState?.connected) {
+                setConnectionErrorModalShown(true);
+                return;
+            }
+            navSlideOutThen(() => handleMultiplayerAction("joinPrivateGame"));
+        },
+    };
+
+    const lobbyModes = useLobbyModes({
+        text,
+        session,
+        hideAccountUi: HIDE_ACCOUNT_UI,
+        maintenance,
+        showQuizzesBadge,
+        show2v2Badge,
+        actions: lobbyActions,
+    });
+
     return (
         <VoiceProvider
             ws={ws}
@@ -6582,7 +6687,7 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                     stage 1 is excluded because it renders inside the lobby card,
                     which has its own roster and its own corner. */}
                 {(hudCornerOnHome || hudCornerOnQueue) && !HIDE_ACCOUNT_UI && (
-                    <HudCorner covered={accountModalOpen || mapsCoverHome} tight={hudCornerOnQueue} leaving={cornerLeaving}>
+                    <HudCorner covered={accountModalOpen || mapsCoverHome || modePickerOpen} tight={hudCornerOnQueue} leaving={cornerLeaving}>
                         {session?.token?.secret ? (
                             <PlayerCard
                                 session={session}
@@ -6680,173 +6785,28 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                             <div className={`gb-top-brand ${navSlideOut ? 'g2_slide_out' : ''}`}>
                                 <span className="gb-brand-orb" aria-hidden="true" />
                                 <div className="gb-deck-titles">
-                                    <span className="home__title g2_nav_title wg_font">Globia</span>
+                                    <h1 className="home__title g2_nav_title wg_font">Globia</h1>
                                     <span className="gb-deck-tag">Global Geography Arena</span>
                                 </div>
                             </div>
                         )}
                         <div className={`g2_nav_ui ${keepNavWash ? 'g2_keep_wash' : ''} ${navSlideOut ? 'g2_slide_out' : ''} ${onboardingCompleted !== true ? 'hide' : ''}`} >
-
-
-                            {onboardingCompleted === null ? (
-                                <>
-
-                                </>
-                            ) : (
-                                <>
-
-
-                                    {onboardingCompleted && (
-                                        <div className={`gb-deck-head ${navSlideOut ? 'g2_slide_out' : ''}`}>
-                                            <div className="gb-deck-brand">
-                                                <span className="gb-brand-orb" aria-hidden="true" />
-                                                <div className="gb-deck-titles">
-                                                    <h1 className="home__title g2_nav_title wg_font">Globia</h1>
-                                                    <span className="gb-deck-tag">Global Geography Arena</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-
-
-                                    {onboardingCompleted && (
-
-                                        <>
-
-                                            {/* THE MENU (styles/homeMenu.css): one mode per line with an
-                                                outline glyph, thin rules between the groups. Every handler
-                                                and gate below is the one the old text link had. */}
-                                            <div className="home__menu">
-                                                <div className="home__menu__group">
-                                                    <ModeItem className="home__mode--singleplayer" icon={<IoCompassOutline />} label={text("singleplayer")}
-                                                        onClick={() => {
-                                                            if (loading) return;
-                                                            setMiniMapShown(false);
-                                                            navSlideOutThen(() => crazyMidgame(() => {
-                                                                // First entry this session: check localStorage preference
-                                                                if (!hasEnteredSingleplayer.current) {
-                                                                    hasEnteredSingleplayer.current = true;
-                                                                    const pref = gameStorage.getItem("singleplayerDefaultMode");
-                                                                    if (pref === "countryGuesser") {
-                                                                        enterCountryGuessrMode("country");
-                                                                        return;
-                                                                    } else if (pref === "continentGuesser") {
-                                                                        enterCountryGuessrMode("continent");
-                                                                        return;
-                                                                    }
-                                                                }
-                                                                // Subsequent entries: restore last screen used this session
-                                                                setScreen(lastSingleplayerScreen.current || "singleplayer");
-                                                            }));
-                                                        }} />
-                                                    <ModeItem className="home__mode--quizzes" icon={<IoFlagOutline />} label={text("quizModes")}
-                                                        onClick={() => {
-                                                            if (loading) return;
-                                                            if (showQuizzesBadge) {
-                                                                gameStorage.setItem("quizzesSeen", "1");
-                                                                setShowQuizzesBadge(false);
-                                                            }
-                                                            navSlideOutThen(() => quizScreens.openHub(), { keepWash: true });
-                                                        }}>
-                                                        {showQuizzesBadge && <span className="home__mode__new">{text("newBest")}</span>}
-                                                    </ModeItem>
-                                                </div>
-
-                                                {/* No rule between two single-row groups: on the account-less
-                                                    builds the group below is just Find Match, and a rule between
-                                                    Singleplayer and one more row reads as a break in the list. */}
-                                                {!HIDE_ACCOUNT_UI && <div className="home__menu__hr"></div>}
-                                                <div className="home__menu__group">
-                                                    {/* Ranked shows for guests too — clicking opens the link-Google
-                                                        conversion modal instead of the queue (server publicDuel
-                                                        requires accountId anyway). Hidden on the no-account builds
-                                                        (CoolMath / Poki / GameDistribution), where there is no login
-                                                        surface at all for that modal to lead to. */}
-                                                    {!HIDE_ACCOUNT_UI && (
-                                                        <ModeItem className="home__mode--ranked" icon={<IoMedalOutline />} label={text("rankedDuel")} onClick={() => {
-                                                            if (!session?.token?.secret) {
-                                                                openLoginUpsell('ranked');
-                                                                return;
-                                                            }
-                                                            if (!ws || !multiplayerState?.connected) {
-                                                                setConnectionErrorModalShown(true);
-                                                                return;
-                                                            }
-                                                            // keepCorner: the queue keeps this column on screen
-                                                            // (hudCornerOnQueue), so it must not fade out and back
-                                                            // in — it slides from the home inset to the tight one.
-                                                            navSlideOutThen(() => handleMultiplayerAction("publicDuel"), { keepCorner: true });
-                                                        }} />
-                                                    )}
-                                                    {!HIDE_ACCOUNT_UI && (
-                                                        <ModeItem className="home__mode--2v2" icon={<IoPeopleOutline />} label={text("twovtwo")} onClick={() => {
-                                                            if (show2v2Badge) {
-                                                                gameStorage.setItem("ranked2v2Seen", "1");
-                                                                setShow2v2Badge(false);
-                                                            }
-                                                            if (!session?.token?.secret) {
-                                                                openLoginUpsell('2v2');
-                                                                return;
-                                                            }
-                                                            if (!ws || !multiplayerState?.connected) {
-                                                                setConnectionErrorModalShown(true);
-                                                                return;
-                                                            }
-                                                            navSlideOutThen(() => handleMultiplayerAction("createLobby", "2v2"));
-                                                        }}>
-                                                            {show2v2Badge && <span className="home__mode__new">{text("newBest")}</span>}
-                                                        </ModeItem>
-                                                    )}
-                                                    <ModeItem icon={<IoFlashOutline />} label={
-                                                        // Ranked is hidden on the no-account builds, so "Unranked"
-                                                        // would be meaningless jargon there — it's just "Multiplayer Match".
-                                                        HIDE_ACCOUNT_UI ? text("multiplayerMatch") :
-                                                        session?.token?.secret ? text("unrankedDuel") : text("findDuel")}
-                                                        onClick={() => {
-                                                            if (!ws || !multiplayerState?.connected) {
-                                                                setConnectionErrorModalShown(true);
-                                                                return;
-                                                            }
-                                                            // Same queue, same column: slide, don't fade. See above.
-                                                            navSlideOutThen(() => handleMultiplayerAction("unrankedDuel"), { keepCorner: true });
-                                                        }} />
-                                                </div>
-
-                                                <div className="home__menu__hr"></div>
-                                                <div className="home__menu__group">
-                                                    <ModeItem icon={<IoPersonAddOutline />} label={text("createGame")} disabled={maintenance} onClick={() => {
-                                                        if (!ws || !multiplayerState?.connected) {
-                                                            setConnectionErrorModalShown(true);
-                                                            return;
-                                                        }
-
-                                                        navSlideOutThen(() => handleMultiplayerAction("createLobby", "party"));
-                                                    }} />
-                                                    <ModeItem icon={<IoLogInOutline />} label={text("joinGame")} disabled={maintenance} onClick={() => {
-                                                        if (!ws || !multiplayerState?.connected) {
-                                                            setConnectionErrorModalShown(true);
-                                                            return;
-                                                        }
-                                                        navSlideOutThen(() => handleMultiplayerAction("joinPrivateGame"));
-                                                    }} />
-                                                </div>
-
-                                                <div className="home__menu__hr"></div>
-                                                <div className="home__menu__group">
-                                                    <DailyMenuItem session={session} onClick={() => enterDailyMode()} />
-                                                </div>
-                                            </div>
-                                        </>
-                                    )}
-
-                                </>
+                            {onboardingCompleted && (
+                                <HomeLobbyBar
+                                    modes={lobbyModes}
+                                    selectedModeId={selectedLobbyMode}
+                                    modePickerOpen={modePickerOpen}
+                                    onOpenModePicker={() => setModePickerOpen(true)}
+                                    session={session}
+                                    maintenance={maintenance}
+                                    showQuizzesBadge={showQuizzesBadge}
+                                    text={text}
+                                    actions={lobbyActions}
+                                />
                             )}
-                            <br />
-
                         </div>
 
-                        <div className={`home__footer ${(screen === "home" && onboardingCompleted === true) ? "visible" : ""} ${(mapsCoverHome || friendsModal || accountModalOpen) ? "covered" : ""}`}>
+                        <div className={`home__footer ${(screen === "home" && onboardingCompleted === true) ? "visible" : ""} ${(mapsCoverHome || friendsModal || accountModalOpen || modePickerOpen) ? "covered" : ""}`}>
                             <div className="footer_btns">
                                 {!isApp && !inCoolMathGames && !inGameDistribution && !inPoki && !inSixX && (
                                     <Link href={"/leaderboard" + (inCrazyGames ? "?crazygames" : "")}>
@@ -6869,9 +6829,18 @@ export default function Home({ initialScreen, dailyBootstrap, initialLocation = 
                             </div>
                         </div>
 
-                        {onboardingCompleted === true && !HIDE_ACCOUNT_UI && !accountModalOpen && !mapsCoverHome && !shopModalOpen && !settingsModal && !loginModalOpen && !friendsModal && !navSlideOut && (
+                        {onboardingCompleted === true && !HIDE_ACCOUNT_UI && !accountModalOpen && !mapsCoverHome && !shopModalOpen && !settingsModal && !loginModalOpen && !friendsModal && !navSlideOut && !modePickerOpen && (
                             <SocialPanel variant="home" session={session} />
                         )}
+
+                        <HomeModeSelectorModal
+                            open={modePickerOpen}
+                            modes={lobbyModes}
+                            selectedModeId={selectedLobbyMode}
+                            onSelectMode={handleSelectLobbyMode}
+                            onClose={() => setModePickerOpen(false)}
+                            session={session}
+                        />
 
                     </div>
                 }

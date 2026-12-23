@@ -10,7 +10,7 @@ import { IoCalendarOutline } from 'react-icons/io5';
 
 const AT_RISK_THRESHOLD_MS = 4 * 60 * 60 * 1000;
 
-export default function DailyMenuItem({ session, onClick }) {
+export default function DailyMenuItem({ session, onClick, render }) {
   const { t: text } = useTranslation();
   // Seed from localStorage so streak/played pill appears the instant the
   // menu mounts — we still refresh from the API in the background.
@@ -86,13 +86,19 @@ export default function DailyMenuItem({ session, onClick }) {
         ? 'pulsing'
         : 'default';
 
+  const streakBadge = state.streak > 0
+    ? <DailyStreakBadge streak={state.streak} variant={variant} />
+    : null;
+
+  if (typeof render === 'function') {
+    return render({ state, variant, streakBadge, onClick });
+  }
+
   // A row of the home menu (components/ui/modeItem.js); the streak pill
   // trails the label, as it always did.
   return (
     <ModeItem className="home__mode--daily" icon={<IoCalendarOutline />} label={text('dailyChallenge')} onClick={onClick}>
-      {state.streak > 0 && (
-        <DailyStreakBadge streak={state.streak} variant={variant} />
-      )}
+      {streakBadge}
     </ModeItem>
   );
 }
